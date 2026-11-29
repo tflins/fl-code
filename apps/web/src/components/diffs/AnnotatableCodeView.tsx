@@ -46,6 +46,7 @@ interface DiffCommentAnnotationEntry {
 
 interface DiffCommentAnnotationGroup {
   entries: DiffCommentAnnotationEntry[];
+  imagePath?: string;
 }
 
 type DiffCommentLineAnnotation = DiffLineAnnotation<DiffCommentAnnotationGroup>;
@@ -119,6 +120,9 @@ interface AnnotatableCodeViewProps {
   ) => Promise<ScopedThreadRef | null>;
   askParentPanel?: SideChatParentPanel | undefined;
   onFileCollapsedChange: (fileKey: string, collapsed: boolean) => void;
+  /** Git sends no patch for an image, so its row can show the file at this path instead. */
+  imagePreviewPath?: (fileDiff: FileDiffMetadata) => string | null;
+  renderImagePreview?: (path: string) => ReactNode;
 }
 
 interface DiffSelectionContext {
@@ -146,6 +150,8 @@ export function AnnotatableCodeView({
   onAskAboutSelection,
   askParentPanel,
   onFileCollapsedChange,
+  imagePreviewPath,
+  renderImagePreview,
 }: AnnotatableCodeViewProps) {
   const gt = useGT();
   const addReviewComment = useComposerDraftStore((store) => store.addReviewComment);
@@ -219,10 +225,14 @@ export function AnnotatableCodeView({
             text: comment.text,
           });
         }, []);
+      const imagePath = imagePreviewPath?.(fileDiff) ?? null;
       const annotations = [
         ...(ask?.fileKey === fileKey ? [ask.annotation] : []),
         ...(draft?.fileKey === fileKey ? [draft.annotation] : []),
         ...persisted,
+        ...(imagePath === null
+          ? []
+          : [{ side: "additions" as const, lineNumber: 0, metadata: { entries: [], imagePath } }]),
       ];
       return {
         id: fileKey,
@@ -231,7 +241,7 @@ export function AnnotatableCodeView({
         annotations,
         collapsed,
         version: fnv1a32(
-          `${fileVersion}:${collapsed ? "1" : "0"}:${annotations
+          `${fileVersion}:${collapsed ? "1" : "0"}:${imagePath ?? ""}:${annotations
             .flatMap((annotation) =>
               annotation.metadata.entries.map(
                 (entry) =>
@@ -401,6 +411,9 @@ export function AnnotatableCodeView({
           : null
       }
       renderAnnotation={(...[annotation, , item]) => {
+        if (annotation.metadata.imagePath !== undefined) {
+          return renderImagePreview?.(annotation.metadata.imagePath) ?? null;
+        }
         const hasDraft = annotation.metadata.entries.some((entry) => entry.kind === "draft");
         return (
           <div
