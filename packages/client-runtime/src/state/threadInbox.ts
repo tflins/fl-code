@@ -13,12 +13,14 @@ type WorkingThreadInput = Pick<
   | "latestRun"
   | "runtime"
   | "decision"
+  | "remoteWorking"
 >;
 
 export function isThreadWorking(thread: WorkingThreadInput): boolean {
   if (thread.decision?.status === "discussing") return false;
   if (thread.hasPendingApprovals || thread.hasPendingUserInput) return false;
   if (thread.pendingSubagentRequest != null) return false;
+  if (thread.remoteWorking) return true;
   if (!threadRuntimeIsActive(thread.runtime) && thread.runtime?.status !== "idle") return false;
   const run = thread.latestRun;
   const runSettled =

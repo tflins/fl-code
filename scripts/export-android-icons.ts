@@ -187,25 +187,27 @@ const exportAndroidIcons = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const repositoryRoot = path.resolve(import.meta.dirname, "..");
-  const outputs = process.argv.includes("--fork")
-    ? []
-    : ([
-        ["android-icon-foreground.png", yield* renderForeground(repositoryRoot, ADAPTIVE_CANVAS)],
-        [
-          "android-icon-background-dev.png",
-          yield* renderDevelopmentBackground(repositoryRoot, ADAPTIVE_CANVAS),
-        ],
-        [
-          "android-icon-background-nightly.png",
-          yield* renderNightlyBackground(repositoryRoot, ADAPTIVE_CANVAS),
-        ],
-        ["android-splash-icon-dev.png", yield* renderSplashIcon(repositoryRoot, "dev")],
-        ["android-splash-icon-nightly.png", yield* renderSplashIcon(repositoryRoot, "nightly")],
-        ["android-splash-icon-prod.png", yield* renderSplashIcon(repositoryRoot, "prod")],
-      ] as const);
-  for (const [name, contents] of outputs) {
-    yield* fs.writeFile(path.join(repositoryRoot, OUTPUT_DIRECTORY, name), contents);
-    yield* Console.log(`wrote ${OUTPUT_DIRECTORY}/${name}`);
+  if (!process.argv.includes("--fork")) {
+    const wordmark = yield* renderForeground(repositoryRoot, ADAPTIVE_CANVAS);
+    const outputs = [
+      ["android-icon-foreground.png", wordmark],
+      ["android-icon-mark.png", wordmark],
+      [
+        "android-icon-background-dev.png",
+        yield* renderDevelopmentBackground(repositoryRoot, ADAPTIVE_CANVAS),
+      ],
+      [
+        "android-icon-background-nightly.png",
+        yield* renderNightlyBackground(repositoryRoot, ADAPTIVE_CANVAS),
+      ],
+      ["android-splash-icon-dev.png", yield* renderSplashIcon(repositoryRoot, "dev")],
+      ["android-splash-icon-nightly.png", yield* renderSplashIcon(repositoryRoot, "nightly")],
+      ["android-splash-icon-prod.png", yield* renderSplashIcon(repositoryRoot, "prod")],
+    ] as const;
+    for (const [name, contents] of outputs) {
+      yield* fs.writeFile(path.join(repositoryRoot, OUTPUT_DIRECTORY, name), contents);
+      yield* Console.log(`wrote ${OUTPUT_DIRECTORY}/${name}`);
+    }
   }
   const forkIcon = path.join(repositoryRoot, "assets/fork/fl-code-nightly-macos-1024.png");
   const forkMark = yield* fs.readFile(path.join(repositoryRoot, "assets/fork/fl-mark.svg"));
