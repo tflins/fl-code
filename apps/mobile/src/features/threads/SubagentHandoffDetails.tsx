@@ -92,7 +92,7 @@ export function SubagentHandoffDetails(props: {
     return (
       <View className="mt-1 gap-2 rounded-lg border border-destructive/30 bg-card p-3">
         <Text className="text-xs text-destructive">{query.error}</Text>
-        <Action label={gt("Retry")} onPress={query.refresh} />
+        <Action label={gt`Retry`} onPress={query.refresh} />
       </View>
     );
   }
@@ -101,8 +101,8 @@ export function SubagentHandoffDetails(props: {
       <View className="mt-1 rounded-lg border border-border px-3 py-2">
         <Text className="text-xs text-foreground-muted">
           {query.isPending || query.data !== null
-            ? gt("Loading handoff…")
-            : gt("Handoff record unavailable.")}
+            ? gt`Loading handoff…`
+            : gt`Handoff record unavailable.`}
         </Text>
       </View>
     );
@@ -126,51 +126,51 @@ export function SubagentHandoffDetails(props: {
 
   return (
     <View
-      accessibilityLabel={gt("Subagent handoff")}
+      accessibilityLabel={gt`Subagent handoff`}
       className="mt-1 gap-3 rounded-lg border border-border bg-card/40 p-3"
     >
       <Metadata
-        label={gt("Execution")}
+        label={gt`Execution`}
         value={formatSubagentExecutionStatus(handoff.executionStatus, m)}
       />
-      <Metadata label={gt("Delivery")} value={delivery.label} detail={delivery.detail} />
+      <Metadata label={gt`Delivery`} value={delivery.label} detail={delivery.detail} />
       <Metadata
-        label={gt("Requested model")}
+        label={gt`Requested model`}
         value={formatSubagentRequestedModel(handoff.requestedModel, m)}
       />
       <Metadata
-        label={gt("Executed model")}
+        label={gt`Executed model`}
         value={formatSubagentExecutedModel(handoff.executedModel, m)}
       />
       <Metadata
-        label={gt("Round")}
+        label={gt`Round`}
         value={formatSubagentRoundAssociation(handoff.roundAssociation, m)}
       />
       <Metadata
-        label={gt("Child")}
+        label={gt`Child`}
         value={formatSubagentChildThreadState(handoff.childThreadState, m)}
       />
 
       <View className="flex-row flex-wrap items-center gap-2">
-        <Action label={gt("Open thread")} disabled={!canOpen} onPress={openTarget} />
+        <Action label={gt`Open thread`} disabled={!canOpen} onPress={openTarget} />
         <Text className="text-2xs text-foreground-muted">
           {target === null
-            ? gt("No child thread is recorded.")
+            ? gt`No child thread is recorded.`
             : !subagentHandoffTargetIsAvailable(handoff)
               ? `${formatSubagentChildThreadState(handoff.childThreadState, m)}.`
               : !canOpen
-                ? gt("The child environment is unavailable.")
+                ? gt`The child environment is unavailable.`
                 : target.messageId === null
-                  ? gt("Exact round location is unavailable.")
-                  : gt("Opens at the recorded round.")}
+                  ? gt`Exact round location is unavailable.`
+                  : gt`Opens at the recorded round.`}
         </Text>
         <View className="ms-auto">
-          <Action label={gt("Refresh")} disabled={query.isPending} onPress={refresh} />
+          <Action label={gt`Refresh`} disabled={query.isPending} onPress={refresh} />
         </View>
       </View>
 
       <HandoffText
-        label={gt("Task prompt")}
+        label={gt`Task prompt`}
         value={view.prompt}
         unavailable="The original task prompt is unavailable."
         loading={query.isPending}
@@ -188,7 +188,7 @@ export function SubagentHandoffDetails(props: {
         onLoadMore={(offset) => loadMore("result", offset)}
       />
       <HandoffText
-        label={gt("Parent task result record")}
+        label={gt`Parent task result record`}
         value={view.delivery}
         unavailable="No result text was saved on the parent task."
         loading={query.isPending}
@@ -265,7 +265,7 @@ function HandoffText(props: {
       {nextOffset === null ? null : (
         <View className="self-start">
           <Action
-            label={gt("Load more")}
+            label={gt`Load more`}
             disabled={props.loading}
             onPress={() => props.onLoadMore(nextOffset)}
           />

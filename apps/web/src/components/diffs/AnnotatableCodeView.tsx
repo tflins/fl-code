@@ -458,7 +458,7 @@ export function AnnotatableCodeView({
                   {...(entry.kind === "draft" && onAskAboutSelection && askParentPanel
                     ? {
                         secondaryAction: {
-                          label: gt("Ask"),
+                          label: gt`Ask`,
                           icon: <MessageCircle className="size-3" />,
                           allowEmpty: true,
                           onAction: (text: string) => {

@@ -17,8 +17,8 @@ export function BrandMark(props: { readonly compact?: boolean; readonly stageLab
   const stageLabel =
     props.stageLabel ??
     (DEFAULT_STAGE_LABEL === "Dev"
-      ? m(msg("Dev", { $context: "app release stage badge" }))
-      : m(msg("Nightly", { $context: "app release stage badge" })));
+      ? m(msg({ context: "app release stage badge" })`Dev`)
+      : m(msg({ context: "app release stage badge" })`Nightly`));
 
   return (
     <View className="flex-row items-center gap-3">

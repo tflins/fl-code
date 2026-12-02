@@ -30,8 +30,8 @@ export function CompactBrandTitle(
   const stage = resolveMobileStageLabel(Constants.expoConfig?.extra?.appVariant);
   const stageLabel =
     stage === "Dev"
-      ? gt("Dev", { $context: "app release stage badge" })
-      : gt("Nightly", { $context: "app release stage badge" });
+      ? gt({ context: "app release stage badge" })`Dev`
+      : gt({ context: "app release stage badge" })`Nightly`;
   const titleOffset = brandTitleOffset();
   const { scale } = useAndroidControlSizing();
   const [availableWidth, setAvailableWidth] = useState<number | null>(null);
@@ -47,7 +47,7 @@ export function CompactBrandTitle(
       }
       aria-level={1}
       accessibilityLabel={
-        props.accessibilityLabel ?? gt("{appName}, Threads", { appName: MOBILE_APP_BASE_NAME })
+        props.accessibilityLabel ?? gt`${{ appName: MOBILE_APP_BASE_NAME }}, Threads`
       }
       accessible
       role="heading"

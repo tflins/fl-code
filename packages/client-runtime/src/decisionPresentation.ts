@@ -1,6 +1,5 @@
 import type { OrchestrationV2Decision } from "@t3tools/contracts";
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, type M } from "gt-i18n";
 
 export const decisionStatusLabels = {
   discussing: msg("Awaiting you"),
@@ -10,7 +9,7 @@ export const decisionStatusLabels = {
 
 export function decisionComposerPlaceholder(
   decision: Pick<OrchestrationV2Decision, "status"> | undefined,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | undefined {
   if (!decision) return undefined;
   return decision.status === "discussing"
