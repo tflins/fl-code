@@ -21395,6 +21395,22 @@
   "4e3651869ea68676": "Konfigurationsförlopp",
   "e7bc1ae8c3cc7ad1": [["step"], ", steg ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", steg ", ["number"]],
+  "5ce872a8d6b9f6ab": "En CLI-kontroll av kvoten pågår redan. Försök igen när den är klar.",
+  "ec7b6a82c334cfdc": "Öppna agy i terminalen, logga in och uppdatera sedan här.",
+  "739da23c916052b2": "Installera Antigravity CLI för att kontrollera kvoten.",
+  "52dd0e0a4a6b4f1e": "Uppdatera Antigravity CLI för att använda kvotkommandot.",
+  "0b3aef232ef11a3b": "Det gick inte att kontrollera kvoten via Antigravity CLI. Försök igen.",
+  "51a789e3eec9bf38": "Kvot för kontot som är inloggat i agy i terminalen.",
+  "3f13c09c88a00d1d": "Kontrollerar kvoten…",
+  "b4add664cf739bbb": "Uppdatera Antigravity-kvoten",
+  "95c8a5e515a37639": "Den här kvotavläsningen har gått ut. Uppdatera för att se nuvarande gränser.",
+  "dda9cde6fc17bd20": [
+    "Kontrollerad ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "8d802467f2a7f93b": "Visa agenternas användning?",
   "7722abfa18e471c0": "T3 Code läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
   "d0eb90f0a42166b7": "Tillåt inte",

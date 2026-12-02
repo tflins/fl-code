@@ -21224,6 +21224,22 @@
   "4e3651869ea68676": "Setup progress",
   "e7bc1ae8c3cc7ad1": [["step"], ", step ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", step ", ["number"]],
+  "5ce872a8d6b9f6ab": "A CLI quota check is already running. Try again when it finishes.",
+  "ec7b6a82c334cfdc": "Open agy in Terminal and sign in, then refresh here.",
+  "739da23c916052b2": "Install the Antigravity CLI to check quota.",
+  "52dd0e0a4a6b4f1e": "Update the Antigravity CLI to use the quota command.",
+  "0b3aef232ef11a3b": "Could not check Antigravity CLI quota. Try again.",
+  "51a789e3eec9bf38": "Quota for the account signed in to agy in Terminal.",
+  "3f13c09c88a00d1d": "Checking quota…",
+  "b4add664cf739bbb": "Refresh Antigravity quota",
+  "95c8a5e515a37639": "This quota snapshot expired. Refresh to see current limits.",
+  "dda9cde6fc17bd20": [
+    "Checked ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "8d802467f2a7f93b": "Show agent usage?",
   "7722abfa18e471c0": "T3 Code reads these from each agent, system-wide. Pick which agents to allow.",
   "d0eb90f0a42166b7": "Don't allow",

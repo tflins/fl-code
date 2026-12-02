@@ -21577,6 +21577,22 @@
   "4e3651869ea68676": "Einrichtungsfortschritt",
   "e7bc1ae8c3cc7ad1": [["step"], ", Schritt ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", Schritt ", ["number"]],
+  "5ce872a8d6b9f6ab": "Eine CLI-Kontingentprüfung läuft bereits. Versuche es danach erneut.",
+  "ec7b6a82c334cfdc": "Öffne agy im Terminal, melde dich an und aktualisiere dann hier.",
+  "739da23c916052b2": "Installiere die Antigravity-CLI, um das Kontingent zu prüfen.",
+  "52dd0e0a4a6b4f1e": "Aktualisiere die Antigravity-CLI, um den Kontingentbefehl zu verwenden.",
+  "0b3aef232ef11a3b": "Das Antigravity-CLI-Kontingent konnte nicht abgefragt werden. Versuche es erneut.",
+  "51a789e3eec9bf38": "Kontingent des Kontos, das im Terminal bei agy angemeldet ist.",
+  "3f13c09c88a00d1d": "Kontingent wird geprüft…",
+  "b4add664cf739bbb": "Antigravity-Kontingent aktualisieren",
+  "95c8a5e515a37639": "Diese Kontingentabfrage ist abgelaufen. Aktualisiere sie, um die aktuellen Limits zu sehen.",
+  "dda9cde6fc17bd20": [
+    "Geprüft am ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "8d802467f2a7f93b": "Agenten-Nutzung anzeigen?",
   "7722abfa18e471c0": "T3 Code liest das systemweit von jedem Agenten. Wähle, welche Agenten du erlaubst.",
   "d0eb90f0a42166b7": "Nicht erlauben",

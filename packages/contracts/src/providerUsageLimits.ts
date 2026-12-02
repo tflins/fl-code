@@ -68,6 +68,17 @@ export const ServerProviderUsageLimits = Schema.Struct({
 });
 export type ServerProviderUsageLimits = typeof ServerProviderUsageLimits.Type;
 
+export const AntigravityCliUsageResult = Schema.Union([
+  Schema.Struct({
+    status: Schema.Literal("ready"),
+    limits: ServerProviderUsageLimits,
+  }),
+  Schema.Struct({
+    status: Schema.Literals(["busy", "signInRequired", "notInstalled", "updateRequired", "failed"]),
+  }),
+]);
+export type AntigravityCliUsageResult = typeof AntigravityCliUsageResult.Type;
+
 /** Partial updates merge windows by id; omitted windows remain unchanged. */
 export const ProviderUsageLimitsUpdate = Schema.Struct({
   windows: Schema.Array(ServerProviderUsageWindow),

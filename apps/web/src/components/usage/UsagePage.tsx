@@ -79,6 +79,7 @@ import {
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { UsageAccessQuestion, type UsageAccessPrompt } from "./UsageAccessDialog";
 import { UsageLimitsSection } from "./UsageLimits";
+import { AntigravityCliLimits, useAntigravityCliLimitsEnvironment } from "./AntigravityCliLimits";
 import { UsagePriceOverrides } from "./UsagePriceOverrides";
 import { UsageProviderChart } from "./UsageProviderChart";
 import { SpeedPremium, UsageModelDialog } from "./UsageModelDialog";
@@ -209,6 +210,7 @@ export function UsagePage() {
   const [selectedEnvironmentIds, setSelectedEnvironmentIds] =
     useState<ReadonlySet<EnvironmentId> | null>(null);
   const hiddenProviders = new Set(preferences.hiddenProviders);
+  const antigravityCliEnvironmentId = useAntigravityCliLimitsEnvironment(selectedEnvironmentIds);
   const { days: windowDays, window } = windowSelection;
   const isPast24Hours = windowDays === 1;
   const {
@@ -548,6 +550,15 @@ export function UsagePage() {
                 selectedEnvironmentIds={selectedEnvironmentIds}
                 hiddenProviders={hiddenProviders}
                 now={limitsNow}
+                extra={
+                  antigravityCliEnvironmentId !== null && !hiddenProviders.has("antigravity") ? (
+                    <AntigravityCliLimits
+                      key={antigravityCliEnvironmentId}
+                      environmentId={antigravityCliEnvironmentId}
+                      now={limitsNow}
+                    />
+                  ) : null
+                }
               />
             ) : shown === null ? (
               <UsageSkeleton />
