@@ -21610,22 +21610,6 @@
   "4e3651869ea68676": "Progression de la configuration",
   "e7bc1ae8c3cc7ad1": [["step"], ", étape ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", étape ", ["number"]],
-  "5ce872a8d6b9f6ab": "Une vérification du quota via la CLI est déjà en cours. Réessayez une fois terminée.",
-  "ec7b6a82c334cfdc": "Ouvrez agy dans le terminal, connectez-vous, puis actualisez ici.",
-  "739da23c916052b2": "Installez la CLI Antigravity pour consulter le quota.",
-  "52dd0e0a4a6b4f1e": "Mettez à jour la CLI Antigravity pour utiliser la commande de quota.",
-  "0b3aef232ef11a3b": "Impossible de consulter le quota via la CLI Antigravity. Réessayez.",
-  "51a789e3eec9bf38": "Quota du compte connecté à agy dans le terminal.",
-  "3f13c09c88a00d1d": "Vérification du quota…",
-  "b4add664cf739bbb": "Actualiser le quota Antigravity",
-  "95c8a5e515a37639": "Cette consultation du quota a expiré. Actualisez pour voir les limites actuelles.",
-  "dda9cde6fc17bd20": [
-    "Vérifié le ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "8d802467f2a7f93b": "Afficher l’utilisation des agents ?",
   "7722abfa18e471c0": "T3 Code lit ces données pour chaque agent, sur tout le système. Choisissez les agents à autoriser.",
   "d0eb90f0a42166b7": "Ne pas autoriser",

@@ -422,7 +422,6 @@ import {
   ResourceTelemetrySnapshot,
 } from "./resourceTelemetry.ts";
 import {
-  AntigravityCliUsageResult,
   UsageLimitSourceError,
   ProviderConsumeResetCreditInput,
   ProviderConsumeResetCreditResult,
@@ -608,7 +607,6 @@ export const WS_METHODS = {
   serverGetConfig: "server.getConfig",
   serverGetNpmRelease: "server.getNpmRelease",
   serverRefreshProviders: "server.refreshProviders",
-  serverReadAntigravityCliUsage: "server.readAntigravityCliUsage",
   toolsList: "tools.list",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
@@ -841,12 +839,6 @@ export const WsServerRefreshProvidersRpc = Rpc.make(WS_METHODS.serverRefreshProv
   }),
   success: ServerProviderUpdatedPayload,
   error: Schema.Union([EnvironmentAuthorizationError, ProviderSetupError]),
-});
-
-const WsServerReadAntigravityCliUsageRpc = Rpc.make(WS_METHODS.serverReadAntigravityCliUsage, {
-  payload: Schema.Struct({}),
-  success: AntigravityCliUsageResult,
-  error: EnvironmentAuthorizationError,
 });
 
 const WsServerGetProviderRuntimeModeLimitsRpc = Rpc.make(
@@ -2658,7 +2650,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerProbeRpc,
   WsServerGetConfigRpc,
   WsServerRefreshProvidersRpc,
-  WsServerReadAntigravityCliUsageRpc,
   WsToolsListRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,

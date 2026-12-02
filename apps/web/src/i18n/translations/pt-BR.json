@@ -21519,22 +21519,6 @@
   "4e3651869ea68676": "Progresso da configuração",
   "e7bc1ae8c3cc7ad1": [["step"], ", etapa ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", etapa ", ["number"]],
-  "5ce872a8d6b9f6ab": "Já há uma consulta de cota pela CLI em andamento. Tente novamente quando terminar.",
-  "ec7b6a82c334cfdc": "Abra o agy no terminal, faça login e atualize aqui.",
-  "739da23c916052b2": "Instale a CLI do Antigravity para consultar a cota.",
-  "52dd0e0a4a6b4f1e": "Atualize a CLI do Antigravity para usar o comando de cota.",
-  "0b3aef232ef11a3b": "Não foi possível consultar a cota da CLI do Antigravity. Tente novamente.",
-  "51a789e3eec9bf38": "Cota da conta conectada ao agy no terminal.",
-  "3f13c09c88a00d1d": "Consultando a cota…",
-  "b4add664cf739bbb": "Atualizar cota do Antigravity",
-  "95c8a5e515a37639": "Esta consulta de cota expirou. Atualize para ver os limites atuais.",
-  "dda9cde6fc17bd20": [
-    "Consultado em ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "8d802467f2a7f93b": "Mostrar o uso dos agentes?",
   "7722abfa18e471c0": "O T3 Code lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
   "d0eb90f0a42166b7": "Não permitir",
