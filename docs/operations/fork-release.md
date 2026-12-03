@@ -33,7 +33,7 @@ git push origin main
 
 新版界面就绪后，更新器在后台清理已完成更新的旧应用备份和临时目录，并在运行期间定期补扫；清理中断后会在下次启动继续。仍在安装、尚需回滚或身份无法确认的备份会保留。
 
-GitHub 使用 `macos-26` 的 ARM64 runner，发布前还检查实际架构；runner 标签以 [GitHub 官方说明](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) 为准。Windows、Intel Mac、Linux 和手机打包不在此定制工作流范围内。
+GitHub 默认使用 `macos-26` 的 ARM64 runner。遇到 runner 容量不足时，可手动选择 `macos-15` 进行构建验证，并使用同一 runner 发布。发布前仍检查实际架构；runner 标签以 [GitHub 官方说明](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) 为准。Windows、Intel Mac、Linux 和手机打包不在此定制工作流范围内。
 
 ## 本地签名安装
 
