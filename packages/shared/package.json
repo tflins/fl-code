@@ -343,6 +343,10 @@
       "types": "./src/diffAsk.ts",
       "import": "./src/diffAsk.ts"
     },
+    "./diffExcerpt": {
+      "types": "./src/diffExcerpt.ts",
+      "import": "./src/diffExcerpt.ts"
+    },
     "./composerContextLegacy": {
       "types": "./src/composerContextLegacy.ts",
       "import": "./src/composerContextLegacy.ts"

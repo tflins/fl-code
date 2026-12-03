@@ -3,6 +3,7 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import {
   codeQaSideChatThreadId,
+  CommandId,
   type ModelSelection,
   type RuntimeMode,
   type ScopedThreadRef,
@@ -12,11 +13,16 @@ import type { StartThreadTurnInput } from "@t3tools/client-runtime/operations";
 import {
   type AtomCommandResult,
   isAtomCommandInterrupted,
+  isAtomCommandOutcomeUnknown,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import {
+  makeUnconfirmedSideChatForks,
+  sideChatHasStarted,
+} from "@t3tools/client-runtime/unconfirmed-side-chat-fork";
 import { useInsertionEffect, useRef } from "react";
 
-import { newMessageId, newThreadId } from "~/lib/utils";
+import { newMessageId, newThreadId, randomUUID } from "~/lib/utils";
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { appendCodeQaQuestionToDraft, openCodeQaQuestion } from "../../lib/openCodeQa";
@@ -31,6 +37,8 @@ import {
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
+
+const unconfirmedForks = makeUnconfirmedSideChatForks(() => window.sessionStorage);
 
 export type SideChatMessage = Pick<
   StartThreadTurnInput["message"],
@@ -103,12 +111,32 @@ export function useSideChat(input: {
     runtimeMode: RuntimeMode,
     modelSelection: ModelSelection | undefined,
     message: SideChatMessage | undefined,
-  ) => {
-    const targetThreadId = newThreadId();
+    reuseUnconfirmed = true,
+  ): Promise<{ ref: ScopedThreadRef } | null> => {
+    const reused = reuseUnconfirmed
+      ? unconfirmedForks.readReusable(threadRef, (targetThreadId) =>
+          readThreadShell(scopeThreadRef(threadRef.environmentId, targetThreadId)),
+        )
+      : null;
+    const { targetThreadId, commandId } = reused ?? {
+      targetThreadId: newThreadId(),
+      commandId: CommandId.make(randomUUID()),
+    };
+    // Stored before sending so a reload while the fork is in flight still resends it.
+    unconfirmedForks.write(threadRef, { targetThreadId, commandId });
     const fork = await forkSideChat({
       environmentId: threadRef.environmentId,
-      input: { sourceThreadId: threadRef.threadId, targetThreadId, title },
+      input: {
+        commandId,
+        sourceThreadId: threadRef.threadId,
+        targetThreadId,
+        title,
+      },
     });
+    const outcomeUnknown =
+      fork._tag === "Failure" &&
+      (isAtomCommandOutcomeUnknown(fork) || isAtomCommandInterrupted(fork));
+    if (!outcomeUnknown) unconfirmedForks.write(threadRef, null);
     if (fork._tag === "Failure") {
       reportFailure(fork, m(msg("Could not start a side chat.")));
       return null;
@@ -121,8 +149,11 @@ export function useSideChat(input: {
       });
     const targetRef = scopeThreadRef(threadRef.environmentId, targetThreadId);
     if (!(await waitForThreadShell(targetRef))) {
-      input.onError(m(msg("The side chat was created, but it did not reach this client.")));
       discard();
+      // The resent fork's side chat was deleted since; start a new one instead.
+      if (reused !== null)
+        return createSideChat(threadRef, title, runtimeMode, modelSelection, message, false);
+      input.onError(m(msg("The side chat was created, but it did not reach this client.")));
       return null;
     }
     const sideChat = readThreadShell(targetRef);
@@ -130,6 +161,10 @@ export function useSideChat(input: {
       input.onError(m(msg("The side chat is no longer available.")));
       discard();
       return null;
+    }
+    // A reused side chat not yet loaded at the retry may turn out to have its own run.
+    if (reused !== null && sideChatHasStarted(sideChat)) {
+      return createSideChat(threadRef, title, runtimeMode, modelSelection, message, false);
     }
     if (runtimeMode !== sideChat.runtimeMode) {
       const mode = await setThreadRuntimeMode({
