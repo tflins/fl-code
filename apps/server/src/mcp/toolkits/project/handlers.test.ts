@@ -49,6 +49,7 @@ import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../../../vcs/VcsProcess.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
+import { liveThreadShell } from "../../McpToolAccess.testkit.ts";
 import * as ProjectHandlers from "./handlers.ts";
 import { ProjectToolkit } from "./tools.ts";
 
@@ -422,20 +423,15 @@ it.effect("a worker launched by a thread starts with that thread's tool override
       runtimeModeCeiling: "full-access",
       launched,
       callerThread: {
-        id: ThreadId.make("thread:bot"),
+        ...liveThreadShell(ThreadId.make("thread:bot")),
         projectId: ProjectId.make("project:client-target"),
         modelSelection: {
           instanceId: ProviderInstanceId.make("claudeAgent"),
           model: "claude-opus",
         },
-        runtimeMode: "full-access",
-        interactionMode: "default",
         toolOverrides,
         providerInstanceId: ProviderInstanceId.make("claudeAgent"),
-        activeRunId: "run:bot",
-        archivedAt: null,
-        deletedAt: null,
-      } as unknown as OrchestrationV2ThreadShell,
+      },
     });
     const toolkit = yield* ProjectToolkit.pipe(
       Effect.provide(
