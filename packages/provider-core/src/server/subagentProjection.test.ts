@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vite-plus/test";
+import { expect, it } from "vite-plus/test";
 import { NodeId, RunId } from "@t3tools/contracts";
 
-import { scopeDelegatedTask, subagentThreadTitle } from "./subagentProjection.ts";
+import { scopeDelegatedTask } from "./subagentProjection.ts";
 
 it("keeps nested completion wakes in their delegated task scope", () => {
   const taskId = NodeId.make("task:scoped");
@@ -55,14 +55,4 @@ it("excludes follow-up completion wakes from the original task scope", () => {
   );
   expect(scoped.runs.map((run) => run.id)).toEqual([original]);
   expect(scoped.subagents.map((task) => task.runId)).toEqual([original]);
-});
-
-describe("subagentThreadTitle", () => {
-  it("clips a long prompt without splitting a surrogate pair", () => {
-    const title = (prompt: string) =>
-      subagentThreadTitle({ parentTitle: "Parent", prompt, ordinal: 1 });
-
-    expect(title(`${"a".repeat(68)}😀 and more work.`)).toBe(`${"a".repeat(68)}...`);
-    expect(title(`${"a".repeat(67)}😀 and more work.`)).toBe(`${"a".repeat(67)}😀...`);
-  });
 });

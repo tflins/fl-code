@@ -53,21 +53,19 @@ Verify every result is 1024×1024 and has the classic macOS safe area: an 824×8
 
 Do not edit the generated PNG or ICO files directly.
 
-## Android launcher and splash artwork
+## Android launcher artwork
 
 FL Code 的移动端图标复用 `fork/fl-code-nightly-macos-1024.png`，通过 `vp run icons:export:android --fork` 生成移动端主图、Android 自适应前景和启动图。`fork/fl-mark.svg` 提供通知、主题图标及 iOS 小组件的单色标记。应用名称和 Android 包名由 `apps/mobile/app.config.ts` 定义，移动端默认关闭上游 OTA 更新。
 
-Android masks the central 72dp of a 108dp adaptive canvas, and the Android 12+ splash screen masks
-the central two thirds of a 288dp canvas, so the Icon Composer exports cannot be used directly:
-their rounded-square silhouette gets framed again and the wordmark is cropped. The Android artwork
-is instead rendered from the same Icon Composer SVG sources by `vp run icons:export:android`:
+Android masks the central 72dp of a 108dp adaptive canvas, so the Icon Composer exports cannot be
+used directly: their rounded-square silhouette gets framed again and the wordmark is cropped. The
+Android artwork is instead rendered from the same Icon Composer SVG sources by
+`vp run icons:export:android`:
 
 - `apps/mobile/assets/android-icon-foreground.png` and `android-icon-mark.png`: the shared
   transparent wordmark, sized to stay inside the safe zone for both the adaptive foreground and
   Android's monochrome themed icon
 - `apps/mobile/assets/android-icon-background-dev.png` and `-nightly.png`: full-bleed variant
   artwork (blueprint grid and annotations; night sky and clouds). Production uses a solid color.
-- `apps/mobile/assets/android-splash-icon-*.png`: the two layers composed into one 288dp image, so
-  the splash mask reproduces the launcher icon's framing.
 
 Rerun the export after changing a layer SVG.
