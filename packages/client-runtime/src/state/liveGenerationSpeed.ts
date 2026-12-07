@@ -4,6 +4,7 @@ import type {
   OrchestrationV2RunAttempt,
   OrchestrationV2ProviderTurn,
   OrchestrationV2ThreadProjection,
+  OrchestrationV2ThreadTextDelta,
   OrchestrationV2TurnItem,
 } from "@t3tools/contracts";
 import { isOrchestrationV2WorkActive, latestProviderTurnForAttempt } from "@t3tools/contracts";
@@ -35,7 +36,7 @@ const ACTIVE_ATTEMPT_STATUSES = new Set<OrchestrationV2RunAttempt["status"]>([
 
 export interface LiveGenerationSpeedTracker {
   observeBatch(
-    events: ReadonlyArray<OrchestrationV2DomainEvent>,
+    events: ReadonlyArray<OrchestrationV2DomainEvent | OrchestrationV2ThreadTextDelta>,
     projection: OrchestrationV2ThreadProjection | null,
   ): LiveGenerationBatchResult;
   reset(options?: { readonly preserveReading?: boolean }): void;
@@ -180,7 +181,7 @@ export function makeLiveGenerationSpeedTracker(): LiveGenerationSpeedTracker {
   };
 
   const observeBatch = (
-    events: ReadonlyArray<OrchestrationV2DomainEvent>,
+    events: ReadonlyArray<OrchestrationV2DomainEvent | OrchestrationV2ThreadTextDelta>,
     projection: OrchestrationV2ThreadProjection | null,
   ) => {
     const before = published;
@@ -223,7 +224,10 @@ export function makeLiveGenerationSpeedTracker(): LiveGenerationSpeedTracker {
         providerSampleKey = sampleKey;
       }
     }
-    for (const event of events) {
+    for (const observation of events) {
+      const event =
+        "kind" in observation ? observedTurnItemDelta(observation, projection) : observation;
+      if (event === undefined) continue;
       switch (event.type) {
         case "thread.deleted":
         case "thread.model-selection-updated":
@@ -338,6 +342,18 @@ function presentCompletedOutput(item: StreamedOutputItem) {
   return durationMs < LIVE_GENERATION_MIN_ESTIMATE_MS
     ? null
     : presentLiveWindow(estimateVisibleTextTokens(outputText(item)), durationMs);
+}
+
+function observedTurnItemDelta(
+  delta: OrchestrationV2ThreadTextDelta,
+  projection: OrchestrationV2ThreadProjection | null,
+) {
+  const id = delta.target === "turn-item" ? delta.id : delta.mirrorItemId;
+  if (id === undefined) return undefined;
+  const payload = projection?.turnItems.findLast((item) => item.id === id);
+  return payload === undefined
+    ? undefined
+    : { type: "turn-item.updated" as const, payload, occurredAt: delta.occurredAt };
 }
 
 function isStreamedOutputItem(item: OrchestrationV2TurnItem): item is StreamedOutputItem {
