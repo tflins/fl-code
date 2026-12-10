@@ -1,9 +1,13 @@
 import { useGT, useMessages } from "gt-react";
-import { decisionStatusLabels } from "@t3tools/client-runtime/decision-presentation";
+import {
+  decisionAnswerOptions,
+  decisionStatusLabels,
+} from "@t3tools/client-runtime/decision-presentation";
 import {
   DecisionDraft,
   prepareDecisionSubmission,
   replaceRejectedDecisionAttempt,
+  updateDecisionDraft,
   type DecisionAction,
 } from "@t3tools/client-runtime/decision-submission";
 import { useAtomValue } from "@effect/atom-react";
@@ -57,13 +61,17 @@ export function DecisionThreadPanel(props: {
   const sourceDeleted = source?.deletedAt != null;
   const handled = decision.status !== "discussing";
   const showDetails = !handled || expanded;
+  const options = decisionAnswerOptions(decision);
 
-  async function submit(action: DecisionAction, selectedAnswer?: string) {
+  function updateAnswer(answer: string) {
+    setDraft(updateDecisionDraft({ draft, answer, newCommandId: CommandId.make(randomUUID()) }));
+  }
+
+  async function submit(action: DecisionAction) {
     if (inFlight.current) return;
     const { commandId, draft: submission } = prepareDecisionSubmission({
       draft,
       action,
-      answer: selectedAnswer,
       newCommandId: CommandId.make(randomUUID()),
     });
     if (action === "confirm" && (!canConfirm || !submission.answer.trim())) return;
@@ -177,17 +185,31 @@ export function DecisionThreadPanel(props: {
                 <p className="mb-2 text-xs text-muted-foreground">
                   {gt`Continue discussing in chat. Only the conclusion you confirm below is returned to the source task.`}
                 </p>
-                {decision.options?.length ? (
-                  <div className="mb-2 flex flex-wrap gap-2">
-                    {decision.options.map((option) => (
+                {decision.recommendation ? (
+                  <div className="mb-2" aria-live="polite">
+                    <h3 className="text-sm font-medium">
+                      {decision.recommendation.answer === null
+                        ? gt`Recommendation withdrawn`
+                        : gt`Current recommendation`}
+                    </h3>
+                    <p className="text-xs whitespace-pre-wrap wrap-anywhere text-muted-foreground">
+                      {decision.recommendation.reason}
+                    </p>
+                  </div>
+                ) : null}
+                {options.length > 0 ? (
+                  <div className="mb-2 grid grid-cols-1 gap-2">
+                    {options.map((option) => (
                       <Button
                         key={option}
-                        size="sm"
+                        size="sm-multiline"
                         variant="outline"
                         disabled={pending || !canConfirm || sourceDeleted}
-                        onClick={() => void submit("confirm", option)}
+                        onClick={() => updateAnswer(option)}
                       >
-                        {option}
+                        <span className="min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere text-start">
+                          {option}
+                        </span>
                       </Button>
                     ))}
                   </div>
@@ -198,12 +220,7 @@ export function DecisionThreadPanel(props: {
                   rows={3}
                   value={draft?.answer ?? ""}
                   disabled={pending || !canConfirm}
-                  onChange={(event) =>
-                    setDraft({
-                      commandId: CommandId.make(randomUUID()),
-                      answer: event.target.value,
-                    })
-                  }
+                  onChange={(event) => updateAnswer(event.target.value)}
                 />
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button

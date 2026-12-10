@@ -6,6 +6,7 @@ import {
   DecisionDraft,
   prepareDecisionSubmission,
   replaceRejectedDecisionAttempt,
+  updateDecisionDraft,
 } from "./decisionSubmission.ts";
 
 const decodeDraft = Schema.decodeSync(Schema.fromJsonString(DecisionDraft));
@@ -14,17 +15,20 @@ describe("decision submissions", () => {
   it.each(["confirm", "cancel", "reopen"] as const)(
     "keeps an uncertain %s attempt across persistence and renews a rejected attempt",
     (action) => {
-      const first = prepareDecisionSubmission({
-        action,
+      const draft = updateDecisionDraft({
         draft: null,
         answer: "Keep for 30 days.",
+        newCommandId: CommandId.make("draft:first"),
+      });
+      const first = prepareDecisionSubmission({
+        action,
+        draft,
         newCommandId: CommandId.make("attempt:first"),
       });
       const persisted = decodeDraft(JSON.stringify(first.draft));
       const uncertainRetry = prepareDecisionSubmission({
         action,
         draft: persisted,
-        answer: first.draft.answer,
         newCommandId: CommandId.make("attempt:unused"),
       });
       expect(uncertainRetry.commandId).toEqual(first.commandId);
@@ -44,11 +48,19 @@ describe("decision submissions", () => {
   );
 
   it("gives a changed answer a new confirmation identity", () => {
-    const submission = prepareDecisionSubmission({
-      action: "confirm",
+    const draft = updateDecisionDraft({
       draft: { commandId: CommandId.make("answer:old"), answer: "Keep." },
       answer: "Delete.",
       newCommandId: CommandId.make("answer:new"),
+    });
+    const submission = prepareDecisionSubmission({
+      action: "confirm",
+      draft: updateDecisionDraft({
+        draft,
+        answer: "Delete.",
+        newCommandId: CommandId.make("answer:unchanged"),
+      }),
+      newCommandId: CommandId.make("attempt:new"),
     });
     expect(submission.commandId).toEqual("answer:new");
     expect(submission.draft.answer).toEqual("Delete.");

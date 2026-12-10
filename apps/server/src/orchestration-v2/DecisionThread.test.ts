@@ -553,6 +553,74 @@ it.effect("cancels without an answer and leaves the active source running", () =
   ),
 );
 
+it.effect(
+  "recommends locally without advancing the confirmation revision or waking the source",
+  () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const { cwd, layer, started } = yield* makeHarness("decision-recommendation");
+        yield* Effect.gen(function* () {
+          const orchestrator = yield* Orchestrator.OrchestratorV2;
+          const sourceThreadId = ThreadId.make("thread:recommend-source");
+          const threadId = ThreadId.make("thread:recommend-decision");
+          const projectId = ProjectId.make("project:recommendation");
+          yield* createSourceThread({ threadId: sourceThreadId, projectId, cwd });
+          yield* createDecisionThread({ threadId, sourceThreadId, projectId, cwd });
+          yield* startSourceRun({ threadId, messageId: "message:discussion" });
+          const runId = started[0]?.runId;
+          assert.isDefined(runId);
+          if (runId === undefined) return yield* Effect.die("missing discussion run");
+
+          const recommendation = { answer: "Keep records for 90 days.", reason: "Audit window." };
+          const command = {
+            type: "decision.recommend" as const,
+            commandId: CommandId.make("recommend:initial"),
+            threadId,
+            expectedRevision: 1,
+            runId,
+            recommendation,
+          };
+          yield* orchestrator.dispatch(command);
+          const updated = yield* orchestrator.getThreadShell(threadId);
+          assert.deepEqual(updated?.decision?.recommendation, recommendation);
+          assert.equal(updated?.decision?.revision, 1);
+
+          const withdrawn = { answer: null, reason: "The audit does not cover these records." };
+          yield* orchestrator.dispatch({
+            ...command,
+            commandId: CommandId.make("recommend:withdraw"),
+            recommendation: withdrawn,
+          });
+          yield* orchestrator.dispatch(command);
+          const latest = yield* orchestrator.getThreadShell(threadId);
+          assert.deepEqual(latest?.decision?.recommendation, withdrawn);
+          const sourceBefore = yield* orchestrator.getThreadProjection(sourceThreadId);
+          assert.isEmpty(sourceBefore.messages);
+          assert.isEmpty(sourceBefore.runs);
+
+          const answer = "Keep records for 60 days.";
+          const confirmed = yield* confirmDecision({
+            threadId,
+            commandId: "confirm:recommendation",
+            expectedRevision: 1,
+            answer,
+          });
+          const lateUpdate = yield* orchestrator
+            .dispatch({
+              ...command,
+              commandId: CommandId.make("recommend:late"),
+            })
+            .pipe(Effect.flip);
+          assert.equal(lateUpdate._tag, "OrchestratorDispatchError");
+          const sourceAfter = yield* orchestrator.getThreadProjection(sourceThreadId);
+          assert.lengthOf(sourceAfter.messages, 1);
+          assert.include(sourceAfter.messages[0]?.text, answer);
+          assert.equal(confirmed.decision.finalAnswer, answer);
+        }).pipe(Effect.provide(layer));
+      }),
+    ).pipe(Effect.provide(NodeServices.layer)),
+);
+
 it.effect("rejects confirmation from a deleted source and keeps the decision open", () =>
   Effect.scoped(
     Effect.gen(function* () {

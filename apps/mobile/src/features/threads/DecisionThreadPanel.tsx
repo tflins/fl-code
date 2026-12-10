@@ -1,8 +1,12 @@
 import { useGT, useMessages } from "gt-react-native";
-import { decisionStatusLabels } from "@t3tools/client-runtime/decision-presentation";
+import {
+  decisionAnswerOptions,
+  decisionStatusLabels,
+} from "@t3tools/client-runtime/decision-presentation";
 import {
   prepareDecisionSubmission,
   replaceRejectedDecisionAttempt,
+  updateDecisionDraft,
   type DecisionAction,
 } from "@t3tools/client-runtime/decision-submission";
 import { useAtomValue } from "@effect/atom-react";
@@ -56,6 +60,7 @@ export function DecisionThreadPanel(props: {
   const sourceDeleted = source?.deletedAt != null;
   const handled = decision.status !== "discussing";
   const showDetails = !handled || expanded;
+  const options = decisionAnswerOptions(decision);
 
   function saveDraft(value: typeof draft) {
     void savePreferences({
@@ -68,12 +73,15 @@ export function DecisionThreadPanel(props: {
     });
   }
 
-  async function submit(action: DecisionAction, selectedAnswer?: string) {
+  function updateAnswer(answer: string) {
+    saveDraft(updateDecisionDraft({ draft, answer, newCommandId: CommandId.make(uuidv4()) }));
+  }
+
+  async function submit(action: DecisionAction) {
     if (inFlight.current) return;
     const { commandId, draft: submission } = prepareDecisionSubmission({
       draft,
       action,
-      answer: selectedAnswer,
       newCommandId: CommandId.make(uuidv4()),
     });
     if (action === "confirm" && (!canConfirm || !submission.answer.trim())) return;
@@ -188,15 +196,28 @@ export function DecisionThreadPanel(props: {
               <Text className="text-xs text-foreground-muted">
                 {gt`Continue discussing in chat. Only the conclusion you confirm below is returned to the source task.`}
               </Text>
-              {decision.options?.length ? (
-                <View className="flex-row flex-wrap gap-2">
-                  {decision.options.map((option) => (
+              {decision.recommendation ? (
+                <View accessibilityLiveRegion="polite" className="gap-1">
+                  <Text className="text-sm font-t3-medium">
+                    {decision.recommendation.answer === null
+                      ? gt`Recommendation withdrawn`
+                      : gt`Current recommendation`}
+                  </Text>
+                  <Text className="text-xs text-foreground-muted">
+                    {decision.recommendation.reason}
+                  </Text>
+                </View>
+              ) : null}
+              {options.length > 0 ? (
+                <View className="gap-2">
+                  {options.map((option) => (
                     <Button
                       key={option}
                       label={option}
                       size="compact"
+                      fullWidth
                       disabled={pending || !canConfirm || sourceDeleted}
-                      onPress={() => void submit("confirm", option)}
+                      onPress={() => updateAnswer(option)}
                     />
                   ))}
                 </View>
@@ -208,9 +229,7 @@ export function DecisionThreadPanel(props: {
                 numberOfLines={3}
                 value={draft?.answer ?? ""}
                 editable={!pending && canConfirm}
-                onChangeText={(answer) =>
-                  saveDraft({ commandId: CommandId.make(uuidv4()), answer })
-                }
+                onChangeText={updateAnswer}
               />
               <View className="flex-row flex-wrap gap-2">
                 <Button

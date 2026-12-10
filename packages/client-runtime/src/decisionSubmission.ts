@@ -16,17 +16,22 @@ const commandKeys = {
   reopen: "reopenCommandId",
 } as const;
 
+export function updateDecisionDraft(input: {
+  readonly draft: DecisionDraft | null | undefined;
+  readonly answer: string;
+  readonly newCommandId: CommandId;
+}): DecisionDraft {
+  return input.answer === input.draft?.answer
+    ? input.draft
+    : { ...input.draft, commandId: input.newCommandId, answer: input.answer };
+}
+
 export function prepareDecisionSubmission(input: {
   readonly draft: DecisionDraft | null | undefined;
   readonly action: DecisionAction;
-  readonly answer?: string | undefined;
   readonly newCommandId: CommandId;
 }) {
-  const previous = input.draft ?? { commandId: input.newCommandId, answer: "" };
-  const draft =
-    input.answer === undefined || input.answer === previous.answer
-      ? previous
-      : { ...previous, commandId: input.newCommandId, answer: input.answer };
+  const draft = input.draft ?? { commandId: input.newCommandId, answer: "" };
   const key = commandKeys[input.action];
   const commandId = draft[key] ?? input.newCommandId;
   return { commandId, draft: { ...draft, [key]: commandId } };

@@ -1,3 +1,4 @@
+import "~/index.css";
 import {
   EnvironmentId,
   ThreadId,
@@ -30,9 +31,10 @@ vi.mock("../../state/threads", async () => {
     },
   };
 });
-vi.mock("../../state/use-atom-command", () => ({
-  useAtomCommand: () => async () => ({ _tag: "Success", value: {} }),
-}));
+const submitDecision = vi.hoisted(() =>
+  vi.fn(async (_input: unknown) => ({ _tag: "Success", value: {} })),
+);
+vi.mock("../../state/use-atom-command", () => ({ useAtomCommand: () => submitDecision }));
 
 const threadRef = {
   environmentId: EnvironmentId.make("environment-decision-panel"),
@@ -42,8 +44,14 @@ const now = DateTime.makeUnsafe("2026-11-13T00:00:00Z");
 
 function panel(
   status: OrchestrationV2Decision["status"],
-  cancellationNotified = true,
-  sourceDeleted = false,
+  {
+    cancellationNotified = true,
+    sourceDeleted = false,
+    options,
+    recommendation,
+  }: Pick<OrchestrationV2Decision, "cancellationNotified" | "options" | "recommendation"> & {
+    readonly sourceDeleted?: boolean;
+  } = {},
 ) {
   return (
     <AppAtomRegistryProvider>
@@ -58,11 +66,74 @@ function panel(
           updatedAt: now,
           finalAnswer: "Keep records for 30 days.",
           cancellationNotified,
+          ...(options === undefined ? {} : { options }),
+          ...(recommendation === undefined ? {} : { recommendation }),
         }}
       />
     </AppAtomRegistryProvider>
   );
 }
+
+it("wraps long options inside the panel and sends the edited option only after confirmation", async () => {
+  submitDecision.mockClear();
+  const optionText = `保留记录，使用以下规则完成归档。${"ArchivePolicy".repeat(20)}`;
+  const container = document.createElement("div");
+  container.style.width = "360px";
+  await using screen = await render(panel("discussing", { options: [optionText] }), { container });
+  const option = screen.getByRole("button", { name: optionText });
+  const panelBounds = screen
+    .getByRole("region", { name: "Decision" })
+    .element()
+    .getBoundingClientRect();
+  expect(option.element().getBoundingClientRect().right).toBeLessThan(panelBounds.right);
+
+  await userEvent.click(option);
+  const answer = screen.getByRole("textbox", { name: "Final decision" });
+  await expect.element(answer).toHaveValue(optionText);
+  expect(submitDecision).not.toHaveBeenCalled();
+
+  await userEvent.fill(answer, "Keep records for 90 days.");
+  await userEvent.click(screen.getByRole("button", { name: "Confirm and return" }));
+  expect(submitDecision).toHaveBeenCalledExactlyOnceWith({
+    environmentId: threadRef.environmentId,
+    input: expect.objectContaining({
+      threadId: threadRef.threadId,
+      expectedRevision: 2,
+      answer: "Keep records for 90 days.",
+    }),
+  });
+});
+
+it("shows the current recommendation while preserving the user's draft across updates", async () => {
+  submitDecision.mockClear();
+  const initialOption = "Keep records for 30 days.";
+  const options = [initialOption];
+  await using screen = await render(panel("discussing", { options }));
+  const answer = screen.getByRole("textbox", { name: "Final decision" });
+  await userEvent.fill(answer, "Keep records for 60 days.");
+  const recommendation = { answer: "Keep records for 90 days.", reason: "An audit needs them." };
+  await screen.rerender(panel("discussing", { options, recommendation }));
+  await expect.element(screen.getByText(recommendation.reason)).toBeVisible();
+  await expect.element(screen.getByRole("button", { name: initialOption })).not.toBeInTheDocument();
+  await expect.element(answer).toHaveValue("Keep records for 60 days.");
+  await userEvent.click(screen.getByRole("button", { name: recommendation.answer }));
+  await expect.element(answer).toHaveValue(recommendation.answer);
+
+  await screen.rerender(
+    panel("discussing", {
+      options,
+      recommendation: { answer: null, reason: "The audit was cancelled." },
+    }),
+  );
+  await expect.element(screen.getByText("Recommendation withdrawn")).toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: recommendation.answer }))
+    .not.toBeInTheDocument();
+  await expect.element(screen.getByRole("button", { name: initialOption })).not.toBeInTheDocument();
+  await expect.element(answer).toHaveValue(recommendation.answer);
+  expect(submitDecision).not.toHaveBeenCalled();
+  await userEvent.clear(answer);
+});
 
 it.each(["completed", "cancelled"] as const)(
   "collapses a %s decision while keeping history and explicit reopening accessible",
@@ -92,9 +163,7 @@ it.each([
 ] as const)(
   "keeps actionable alerts visible when history is collapsed: $status",
   async (scenario) => {
-    await using screen = await render(
-      panel(scenario.status, scenario.cancellationNotified, scenario.sourceDeleted),
-    );
+    await using screen = await render(panel(scenario.status, scenario));
     await expect.element(screen.getByRole("alert")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Details", exact: true }));
     await userEvent.click(screen.getByRole("button", { name: "Hide details" }));

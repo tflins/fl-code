@@ -173,11 +173,19 @@ export const OrchestrationV2DecisionIssue = Schema.Struct({
 });
 export type OrchestrationV2DecisionIssue = typeof OrchestrationV2DecisionIssue.Type;
 
+export const OrchestrationV2DecisionRecommendation = Schema.Struct({
+  answer: Schema.NullOr(TrimmedNonEmptyString.check(Schema.isMaxLength(2_000))),
+  reason: TrimmedNonEmptyString.check(Schema.isMaxLength(1_000)),
+});
+export type OrchestrationV2DecisionRecommendation =
+  typeof OrchestrationV2DecisionRecommendation.Type;
+
 export const OrchestrationV2Decision = Schema.Struct({
   ...OrchestrationV2DecisionIssue.fields,
   status: OrchestrationV2DecisionStatus,
   /** Bumped by every reopen and confirmation, so a stale submit cannot overwrite a newer decision. */
   revision: NonNegativeInt,
+  recommendation: Schema.optional(OrchestrationV2DecisionRecommendation),
   createdAt: Schema.DateTimeUtc,
   updatedAt: Schema.DateTimeUtc,
   /** The user-confirmed text returned to the source. Kept when a handled decision is reopened. */
@@ -4670,10 +4678,15 @@ const OrchestrationV2InternalCommand = Schema.Union([
       }),
     ),
   }),
-  /**
-   * Final decision answers come from an authenticated client, so these stay
-   * internal: no MCP tool or generic pending-request path can build one.
-   */
+  Schema.Struct({
+    type: Schema.Literal("decision.recommend"),
+    commandId: CommandId,
+    threadId: ThreadId,
+    expectedRevision: NonNegativeInt,
+    runId: RunId,
+    recommendation: OrchestrationV2DecisionRecommendation,
+  }),
+  /** Decision lifecycle changes are reserved for authenticated clients. */
   Schema.Struct({
     type: Schema.Literal("decision.confirm"),
     commandId: CommandId,

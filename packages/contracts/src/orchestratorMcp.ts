@@ -41,6 +41,7 @@ import {
   ThreadGroup,
   OrchestrationV2Actor,
   OrchestrationV2CreationSource,
+  OrchestrationV2DecisionRecommendation,
   OrchestrationV2DecisionStatus,
   OrchestrationV2DelegatedFrom,
   OrchestrationV2RunStatus,
@@ -480,6 +481,7 @@ export const OrchestratorMcpDecision = Schema.Struct({
   context: Schema.optional(Schema.String),
   status: OrchestrationV2DecisionStatus,
   revision: NonNegativeInt,
+  recommendation: Schema.optional(OrchestrationV2DecisionRecommendation),
   finalAnswer: Schema.NullOr(Schema.String),
   confirmationId: Schema.NullOr(CommandId),
   sourceMessageId: Schema.NullOr(MessageId),
@@ -590,15 +592,21 @@ export const OrchestratorMcpThreadReadResult = Schema.Struct({
 export type OrchestratorMcpThreadReadResult = typeof OrchestratorMcpThreadReadResult.Type;
 
 export const OrchestratorMcpDecisionInput = Schema.Struct({
-  action: Schema.Literals(["create", "read"]),
+  action: Schema.Literals(["create", "read", "recommend"]),
   clientRequestId: Schema.optional(
     TrimmedNonEmptyString.check(Schema.isMaxLength(256)).annotate({
       description:
-        "create: stable identity for this source issue. Reuse it to return the existing discussion; its initial question and context stay unchanged.",
+        "create: reuse the issue identity to get its existing discussion. recommend: a new identity for each update; reuse it only to retry that update.",
     }),
   ),
   options: Schema.optional(
     Schema.Array(TrimmedNonEmptyString.check(Schema.isMaxLength(512))).check(Schema.isMaxLength(6)),
+  ),
+  recommendation: Schema.optional(
+    OrchestrationV2DecisionRecommendation.annotate({
+      description:
+        "recommend: the latest suggested answer and why it changed. Use a null answer to withdraw the recommendation and give the reason.",
+    }),
   ),
   environmentId: OrchestratorMcpEnvironmentTarget,
   /** `read`: the decision thread. Omit to read this thread when it is one. */

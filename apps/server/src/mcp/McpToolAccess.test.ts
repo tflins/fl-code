@@ -147,6 +147,7 @@ const ProbeToolkit = Toolkit.make(
     McpSchema.EnabledWhen,
     McpInvocationContext.hiddenFromOutsideClients,
   ),
+  Tool.make("recommends_in_own_decision", probe),
   Tool.make("writes", probe),
   Tool.make("writes_with_capability", probe),
   Tool.make("writes_threads", {
@@ -168,6 +169,11 @@ const probeHandlers: McpToolAccess.Handlers<typeof ProbeToolkit.tools> = {
   reads: McpToolAccess.reads(() => ran),
   reads_as_caller: McpToolAccess.readsAsCaller(() => ran),
   acts_as_caller: McpToolAccess.actsAsCaller(() => ran),
+  recommends_in_own_decision: McpToolAccess.either(
+    () => false,
+    McpToolAccess.reads(() => ran),
+    McpToolAccess.actsAsCaller(() => ran, { decisionThread: "own-recommendation" }),
+  ),
   writes: McpToolAccess.writes(() => ran),
   writes_with_capability: McpToolAccess.writesWithCapability(() => ran),
   writes_threads: McpToolAccess.writesThreads(
@@ -215,6 +221,7 @@ export const refusedAtCompileTime = () => {
       reads: unchecked,
       reads_as_caller: unchecked,
       acts_as_caller: unchecked,
+      recommends_in_own_decision: unchecked,
       writes: unchecked,
       writes_with_capability: unchecked,
       writes_threads: unchecked,
@@ -299,6 +306,9 @@ it.effect.each([
   ["reads_as_caller", codeQa, {}, "ran"],
   ["reads", decisionThread, {}, "ran"],
   ["reads_as_caller", decisionThread, {}, "ran"],
+  ["recommends_in_own_decision", decisionThread, {}, "ran"],
+  ["recommends_in_own_decision", supervised, {}, "capability_denied"],
+  ["recommends_in_own_decision", supervisedClient, {}, "thread_credential_required"],
 
   ["acts_as_caller", decisionThread, {}, "capability_denied"],
   ["writes", decisionThread, {}, "capability_denied"],

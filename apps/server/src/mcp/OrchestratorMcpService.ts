@@ -243,6 +243,10 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpDecisionInput,
   ) => Effect.Effect<OrchestratorMcpDecisionResult, OrchestratorMcpFailure>;
+  readonly recommendDecision: (
+    scope: McpInvocationScope,
+    input: OrchestratorMcpDecisionInput,
+  ) => Effect.Effect<OrchestratorMcpDecisionResult, OrchestratorMcpFailure>;
   readonly scheduleTask: (
     scope: McpInvocationScope,
     input: OrchestratorMcpScheduleTaskInput,
@@ -1223,6 +1227,7 @@ function decisionDetail(decision: OrchestrationV2Decision): OrchestratorMcpDecis
       : { cancellationNotified: decision.cancellationNotified }),
     ...(decision.requestKey === undefined ? {} : { requestKey: decision.requestKey }),
     ...(decision.options === undefined ? {} : { options: decision.options }),
+    ...(decision.recommendation === undefined ? {} : { recommendation: decision.recommendation }),
     sourceThreadId: decision.sourceThreadId,
     question: decision.question,
     ...(decision.context === undefined ? {} : { context: decision.context }),
@@ -1839,6 +1844,7 @@ const make = Effect.gen(function* () {
     [
       "You are in a decision thread. Discuss this question with the user; no execution work belongs here.",
       "Do not edit or write files, run commands that change the workspace, start agents or threads, or send messages to the source thread.",
+      'When you reach or change a recommendation, call t3_decision with action "recommend" and recommendation {answer, reason} to update this card. If new facts invalidate the recommendation and no alternative is ready, use a null answer and explain why.',
       "The source thread continues independently. Only the user can confirm the final answer, and only that confirmed answer returns to the source.",
       "",
       `Source thread: ${input.sourceThreadId}`,
@@ -4018,10 +4024,13 @@ const make = Effect.gen(function* () {
                 index: 0,
               }),
               modelSelection: parent.thread.modelSelection,
-              runtimeMode: "approval-required",
+              runtimeMode: parent.thread.runtimeMode,
               interactionMode: "plan",
               branch: parent.thread.branch,
               worktreePath: parent.thread.worktreePath,
+              ...(parent.thread.linkOrigin === undefined
+                ? {}
+                : { linkOrigin: parent.thread.linkOrigin }),
               decision: {
                 sourceThreadId,
                 question,
@@ -4080,10 +4089,14 @@ const make = Effect.gen(function* () {
               dispatchMode: { type: "start_immediately" },
             })
             .pipe(
+              Effect.provideService(DispatchModeLimit, {
+                runtimeMode: parent.thread.runtimeMode,
+                interactionMode: parent.thread.interactionMode,
+              }),
               Effect.mapError((error) =>
                 failure(
                   "orchestration_error",
-                  `Unable to start the decision discussion: ${errorMessage(error)}`,
+                  `Unable to start the decision discussion: ${userFacingDispatchErrorMessage(error) ?? errorMessage(error)}`,
                 ),
               ),
             );
@@ -4116,6 +4129,64 @@ const make = Effect.gen(function* () {
         sourceAvailable: yield* decisionSourceAvailable(shell.decision.sourceThreadId),
       });
     }),
+    recommendDecision: Effect.fn("OrchestratorMcpService.recommendDecision")(
+      function* (callerScope, input) {
+        const { scope, parent } = yield* loadThreadCaller(callerScope, "recommend a decision");
+        const { id: threadId, decision, archivedAt, deletedAt } = parent.thread;
+        if (decision === undefined || archivedAt !== null || deletedAt !== null) {
+          return yield* failure(
+            "invalid_request",
+            "You can update a recommendation only in your own active decision thread.",
+          );
+        }
+        if (input.sourceThreadId !== undefined || (input.threadId ?? threadId) !== threadId) {
+          return yield* failure(
+            "invalid_request",
+            "Omit threadId and sourceThreadId when recommending.",
+          );
+        }
+        if (input.recommendation === undefined) {
+          return yield* failure("invalid_request", "This action needs `recommendation`.");
+        }
+        const run = ThreadManagementService.latestActiveRun(parent);
+        if (run === undefined || run.providerInstanceId !== scope.thread.providerInstanceId) {
+          return yield* failure(
+            "parent_not_active",
+            "A recommendation requires an active discussion run.",
+          );
+        }
+        yield* threadManagement
+          .dispatch({
+            type: "decision.recommend",
+            commandId: stableCommandId({
+              scope,
+              requestKey: yield* requestKey(input.clientRequestId),
+              operation: `decision-recommend:${decision.revision}`,
+            }),
+            threadId,
+            expectedRevision: decision.revision,
+            runId: run.id,
+            recommendation: input.recommendation,
+          })
+          .pipe(Effect.mapError(threadManagementFailure));
+
+        const shell = yield* threadManagement
+          .getThreadShell(threadId)
+          .pipe(Effect.mapError(threadManagementFailure));
+        if (shell === null) {
+          return yield* failure(
+            "orchestration_error",
+            "The decision thread could not be read back.",
+          );
+        }
+        return yield* decisionResult({
+          scope,
+          shell,
+          created: false,
+          sourceAvailable: yield* decisionSourceAvailable(decision.sourceThreadId),
+        });
+      },
+    ),
     listThreads: Effect.fn("OrchestratorMcpService.listThreads")(function* (scope, input) {
       const { parent } = yield* loadCaller(scope, []);
       const projectId = input.allProjects

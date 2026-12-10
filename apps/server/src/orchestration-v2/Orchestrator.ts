@@ -742,6 +742,7 @@ export function threadHasUnfinishedWork(records: {
 function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
   switch (command.type) {
     case "thread.create":
+    case "decision.recommend":
     case "decision.confirm":
     case "decision.cancel":
     case "decision.reopen":
@@ -10876,6 +10877,53 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     yield* Ref.update(effects, (existing) => [...existing, pendingEffect]);
   });
 
+  const dispatchDecisionRecommendation = Effect.fn(
+    "orchestrationV2.dispatch.decisionRecommendation",
+  )(function* (
+    command: Extract<OrchestrationV2ServerCommand, { readonly type: "decision.recommend" }>,
+    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+  ) {
+    const { thread, runs } = yield* projectionStore
+      .getThreadRecords(command.threadId, ["runs"], { runIds: [command.runId] })
+      .pipe(mapDispatchError(command));
+    const { decision } = thread;
+    if (
+      thread.archivedAt !== null ||
+      thread.deletedAt !== null ||
+      decision?.status !== "discussing" ||
+      decision.revision !== command.expectedRevision
+    ) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "This decision is no longer open for this discussion.",
+      });
+    }
+    if (!runs.some(isActiveRun)) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "The discussion run is no longer active.",
+      });
+    }
+
+    const now = yield* DateTime.now;
+    yield* emit(
+      events,
+      command,
+    )({
+      type: "thread.metadata-updated",
+      threadId: command.threadId,
+      providerInstanceId: thread.providerInstanceId,
+      occurredAt: now,
+      payload: {
+        ...thread,
+        decision: { ...decision, recommendation: command.recommendation, updatedAt: now },
+        updatedAt: now,
+      },
+    });
+  });
+
   const resolveDecisionAnswerDispatchMode = Effect.fn("Orchestrator.decisionAnswerDispatchMode")(
     function* (
       command: Extract<OrchestrationV2ServerCommand, { readonly type: "decision.confirm" }>,
@@ -17990,6 +18038,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         }
         break;
       }
+      case "decision.recommend":
+        yield* dispatchDecisionRecommendation(command, events);
+        break;
       case "decision.confirm": {
         const result = yield* dispatchDecisionConfirm(command, events, effects);
         decisionResult = { type: "confirm", ...result };

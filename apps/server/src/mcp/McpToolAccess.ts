@@ -150,12 +150,13 @@ const refuseDecisionThreadWrites = McpInvocationContext.McpInvocationContext.pip
   ),
 );
 
-const writingCaller = refuseReadOnlyClient.pipe(
+const liveWritingCaller = refuseReadOnlyClient.pipe(
   Effect.andThen(loadCaller()),
   Effect.tap(assertNotCodeQa),
   Effect.tap(assertLiveCaller),
-  Effect.tap(() => refuseDecisionThreadWrites),
 );
+
+const writingCaller = liveWritingCaller.pipe(Effect.tap(() => refuseDecisionThreadWrites));
 
 const orchestratingCaller = refuseReadOnlyClient.pipe(
   Effect.andThen(readCaller()),
@@ -188,11 +189,27 @@ export const readsAsCaller = <P, A, E, R>(handle: (params: P) => Effect.Effect<A
 /** A read-declared tool still needs write access for parameter values that write, such as save. */
 export const requireWriteAccess = writingCaller.pipe(Effect.asVoid);
 
-export const actsAsCaller = <P, A, E, R>(handle: (params: P) => Effect.Effect<A, E, R>) =>
+export const actsAsCaller = <P, A, E, R>(
+  handle: (params: P) => Effect.Effect<A, E, R>,
+  options?: { readonly decisionThread?: "own-recommendation" },
+) =>
   declare(
     (params: P) =>
       requireThreadCaller.pipe(
-        Effect.andThen(writingCaller),
+        Effect.andThen(
+          options?.decisionThread === "own-recommendation"
+            ? liveWritingCaller.pipe(
+                Effect.filterOrFail(
+                  ({ caller }) => caller?.decision !== undefined,
+                  () =>
+                    new OrchestratorMcpFailure({
+                      code: "capability_denied",
+                      message: "Recommendations belong to the calling decision thread.",
+                    }),
+                ),
+              )
+            : writingCaller,
+        ),
         Effect.flatMap(() => handle(params)),
       ),
     undefined,

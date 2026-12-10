@@ -197,12 +197,24 @@ const handlers = {
         return yield* service.readDecision(scope, input);
       }),
     ),
-    McpToolAccess.actsAsCaller((input) =>
-      Effect.gen(function* () {
-        const scope = yield* McpInvocationContext.McpInvocationContext;
-        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
-        return yield* service.createDecision(scope, input);
-      }),
+    McpToolAccess.either(
+      (input) => input.action === "recommend",
+      McpToolAccess.actsAsCaller(
+        (input) =>
+          Effect.gen(function* () {
+            const scope = yield* McpInvocationContext.McpInvocationContext;
+            const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+            return yield* service.recommendDecision(scope, input);
+          }),
+        { decisionThread: "own-recommendation" },
+      ),
+      McpToolAccess.actsAsCaller((input) =>
+        Effect.gen(function* () {
+          const scope = yield* McpInvocationContext.McpInvocationContext;
+          const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+          return yield* service.createDecision(scope, input);
+        }),
+      ),
     ),
   ),
   t3_thread_update: McpToolAccess.writesThreads(

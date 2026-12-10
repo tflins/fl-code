@@ -16,7 +16,7 @@ it("refuses a t3_thread_update whose fields do not fit its action", () => {
   );
 });
 
-it("offers decision create and read but no agent confirmation path", () => {
+it("accepts recommendations and withdrawals but no agent confirmation path", () => {
   const tool = OrchestratorToolkit.tools.t3_decision;
   const decode = Schema.decodeUnknownExit(tool.parametersSchema);
   expect(Exit.isSuccess(decode({ action: "read" }))).toBe(true);
@@ -28,6 +28,14 @@ it("offers decision create and read but no agent confirmation path", () => {
         context: "Only the reader and retention job depend on it.",
       }),
     ),
+  ).toBe(true);
+  expect(
+    Exit.isSuccess(
+      decode({ action: "recommend", recommendation: { answer: null, reason: "New constraints." } }),
+    ),
+  ).toBe(true);
+  expect(
+    Exit.isFailure(decode({ action: "recommend", recommendation: { answer: "Keep it." } })),
   ).toBe(true);
   expect(Exit.isFailure(decode({ action: "confirm", answer: "Keep it." }))).toBe(true);
   expect(Exit.isFailure(decode({ action: "cancel" }))).toBe(true);

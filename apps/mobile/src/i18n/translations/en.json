@@ -13922,6 +13922,8 @@
   "669bf9e81392f40e": "Open source task",
   "b1c9ff46f0561228": ["Previously confirmed: ", ["answer"]],
   "1330eabdf25b8e4e": "Continue discussing in chat. Only the conclusion you confirm below is returned to the source task.",
+  "d5e2de8c8f8acc63": "Recommendation withdrawn",
+  "23e4230bb87c0771": "Current recommendation",
   "988447e13b945f51": "Final decision",
   "4126340c903c451b": "Write the conclusion to return…",
   "00f00c9858a0201d": "Confirm and return",

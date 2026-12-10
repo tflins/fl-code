@@ -124,7 +124,7 @@ const TaskStatusTool = Tool.make("task_status", {
 
 const DecisionTool = Tool.make("t3_decision", {
   description:
-    "Open or read a separate decision thread. create: use a stable `clientRequestId` for this issue, `question`, minimal `context`, and optional `options`. Retries reuse the issue identity. It keeps the model and workspace, starts a fresh conversation, and returns at once so independent work continues. read: `threadId`, or omit in that decision thread. Only the user can confirm the final answer; intermediate discussion never returns to the source.",
+    "Open, read, or recommend an answer in a decision thread. create: use a stable `clientRequestId` for the issue, `question`, minimal `context`, and optional `options`. It starts a fresh discussion and returns at once. read: `threadId`, or omit for this thread. recommend: from inside the decision thread, publish `recommendation: {answer, reason}` when the discussion produces or changes your recommendation. A null answer withdraws it. Omit thread IDs. Only the user can confirm the final answer and send it to the source.",
   parameters: OrchestratorMcpDecisionInput,
   success: OrchestratorMcpDecisionResult,
   failure: OrchestratorMcpFailure,

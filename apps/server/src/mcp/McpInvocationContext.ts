@@ -35,7 +35,7 @@ export interface McpThreadCaller {
   readonly providerInstanceId: ProviderInstanceId;
   /** A delegated child task; its parent owns the work it hands back. */
   readonly subagent?: boolean;
-  /** A decision thread: it discusses with the user and must not write or start work. */
+  /** A discussion thread whose agent can update its own recommendation. */
   readonly decision?: boolean;
 }
 

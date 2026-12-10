@@ -10,6 +10,7 @@ import {
   ProjectId,
   ProviderInstanceId,
   RunId,
+  type RuntimeMode,
   ThreadId,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
@@ -102,14 +103,25 @@ describe("OrchestratorMcpService decisions", () => {
     let decisionShell: OrchestrationV2ThreadShell | null = null;
     let prompt: string | null = null;
     let sourceDeleted = false;
+    let sourceRuntimeMode: RuntimeMode = "full-access";
     const commands: Array<OrchestrationV2ServerCommand> = [];
     let rejectNext: "thread.create" | "message.dispatch" | undefined;
     const rejected = new Set<string>();
 
-    const runsFor = (threadId: ThreadId) => (threadId === sourceThreadId ? [sourceRun] : []);
+    const runsFor = (threadId: ThreadId) => {
+      if (threadId === sourceThreadId) return [sourceRun];
+      if (threadId === decisionShell?.id && prompt !== null) {
+        return [{ ...sourceRun, id: RunId.make("run:mcp-decision-initial"), threadId }];
+      }
+      return [];
+    };
     const projectionFor = (shell: OrchestrationV2ThreadShell) =>
       ({
-        thread: { ...shell, lastVisitedAt: null },
+        thread: {
+          ...shell,
+          ...(shell.id === sourceThreadId ? { runtimeMode: sourceRuntimeMode } : {}),
+          lastVisitedAt: null,
+        },
         runs: runsFor(shell.id),
         providerTurns: [],
         messages:
@@ -203,6 +215,11 @@ describe("OrchestratorMcpService decisions", () => {
             decisionShell = decisionShellFrom(command);
           } else if (command.type === "message.dispatch") {
             prompt = command.text;
+          } else if (command.type === "decision.recommend" && decisionShell?.decision) {
+            decisionShell = {
+              ...decisionShell,
+              decision: { ...decisionShell.decision, recommendation: command.recommendation },
+            };
           }
           return { sequence: commands.length, storedEvents: [] };
         }),
@@ -247,6 +264,8 @@ describe("OrchestratorMcpService decisions", () => {
       assert.equal(create.decision?.context, input.context);
       assert.equal(create.modelSelection.instanceId, providerInstanceId);
       assert.equal(create.worktreePath, sourceShell.worktreePath);
+      assert.equal(create.runtimeMode, "full-access");
+      assert.equal(create.interactionMode, "plan");
       assert.equal(create.createdBy, "agent");
       assert.equal(create.creationSource, "mcp");
 
@@ -257,6 +276,7 @@ describe("OrchestratorMcpService decisions", () => {
       assert.include(initial.text, input.question);
       assert.include(initial.text, input.context);
       assert.include(initial.text, "Do not edit or write files");
+      assert.include(initial.text, 'action "recommend"');
       assert.notInclude(initial.text, "Execution thread");
       assert.notInclude(initial.text, "Internal source transcript");
 
@@ -280,6 +300,33 @@ describe("OrchestratorMcpService decisions", () => {
       assert.isTrue(read.sourceAvailable);
       assert.equal(read.decision.finalAnswer, null);
 
+      const recommendation = { answer: "Keep usage for 90 days.", reason: "Audit requirement." };
+      const action = { action: "recommend", recommendation } as const;
+      const fromSource = yield* service.recommendDecision(sourceScope, action).pipe(Effect.flip);
+      assert.equal(fromSource.code, "invalid_request");
+      const decisionScope = {
+        ...sourceScope,
+        requestNamespace: "provider:decision",
+        thread: {
+          threadId: created.threadId,
+          decision: true,
+          providerSessionId: "provider:decision",
+          providerInstanceId,
+        },
+      } satisfies McpInvocationScope;
+      const toSource = yield* service
+        .recommendDecision(decisionScope, {
+          ...action,
+          threadId: sourceThreadId,
+        })
+        .pipe(Effect.flip);
+      assert.equal(toSource.code, "invalid_request");
+      assert.equal(commands.length, 2);
+      const updated = yield* service.recommendDecision(decisionScope, action);
+      assert.deepEqual(updated.decision.recommendation, recommendation);
+      assert.equal(updated.decision.revision, 1);
+      assert.equal(commands[2]?.type, "decision.recommend");
+
       sourceDeleted = true;
       const readGone = yield* service.readDecision(sourceScope, {
         action: "read",
@@ -291,6 +338,7 @@ describe("OrchestratorMcpService decisions", () => {
       decisionShell = null;
       prompt = null;
       commands.length = 0;
+      sourceRuntimeMode = "approval-required";
       const retryInput = { ...input, clientRequestId: "retry-after-rejection" };
       rejectNext = "thread.create";
       const rejectedCreate = yield* service
@@ -305,6 +353,9 @@ describe("OrchestratorMcpService decisions", () => {
       const recovered = yield* service.createDecision(sourceScope, retryInput);
       assert.isFalse(recovered.created);
       assert.equal(commands.length, 4);
+      const retriedCreate = commands[1];
+      if (retriedCreate?.type !== "thread.create") return yield* Effect.die("unreachable");
+      assert.equal(retriedCreate.runtimeMode, "approval-required");
       assert.notEqual(commands[0]!.commandId, commands[1]!.commandId);
       assert.notEqual(commands[2]!.commandId, commands[3]!.commandId);
       const replayed = yield* service.createDecision(sourceScope, retryInput);

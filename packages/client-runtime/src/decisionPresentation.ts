@@ -7,6 +7,13 @@ export const decisionStatusLabels = {
   cancelled: msg("Cancelled"),
 } as const;
 
+export function decisionAnswerOptions(
+  decision: Pick<OrchestrationV2Decision, "options" | "recommendation">,
+): ReadonlyArray<string> {
+  if (decision.recommendation === undefined) return decision.options ?? [];
+  return decision.recommendation.answer === null ? [] : [decision.recommendation.answer];
+}
+
 export function decisionComposerPlaceholder(
   decision: Pick<OrchestrationV2Decision, "status"> | undefined,
   resolve: M = mFallback,
