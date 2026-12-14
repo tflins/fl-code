@@ -1,4 +1,3 @@
-import { useGT } from "gt-react";
 import type {
   AnnotationSide,
   CodeViewDiffItem,
@@ -9,7 +8,8 @@ import type {
 } from "@pierre/diffs";
 import type { CodeViewHandle, CodeViewProps } from "@pierre/diffs/react";
 import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
-import { MessageCircle } from "lucide-react";
+import { useGT } from "gt-react";
+import { MessageCircle, QuoteIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useState, type ReactNode, type Ref } from "react";
 
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
@@ -258,7 +258,8 @@ export function AnnotatableCodeView({
           (comment) =>
             comment.sectionId === sectionId &&
             comment.filePath === filePath &&
-            (comment.fenceLanguage ?? "diff") === "diff",
+            (comment.fenceLanguage ?? "diff") === "diff" &&
+            comment.text.trim().length > 0,
         )
         .reduce<DiffCommentLineAnnotation[]>((annotations, comment) => {
           const range = restoreDiffReviewCommentRange(fileDiff, comment);
@@ -485,13 +486,25 @@ export function AnnotatableCodeView({
                   pending={entry.kind === "draft" && askPending}
                   {...(entry.kind === "draft" && onAskAboutSelection && askParentPanel
                     ? {
-                        secondaryAction: {
+                        askAction: {
                           label: gt`Ask`,
                           icon: <MessageCircle className="size-3" />,
                           allowEmpty: true,
                           onAction: (text: string) => {
                             if (item.type === "diff") void beginAsk(entry.range, { item }, text);
                           },
+                        },
+                      }
+                    : {})}
+                  {...(entry.kind === "draft"
+                    ? {
+                        secondaryAction: {
+                          label: gt({
+                            context: "verb, quotes selected code into the prompt",
+                          })`Quote`,
+                          icon: <QuoteIcon className="size-3" aria-hidden="true" />,
+                          allowEmpty: true,
+                          onAction: (text: string) => submitEntry(entry.id, text),
                         },
                       }
                     : {})}
