@@ -171,10 +171,9 @@ it("keeps a started thread's hidden model when its checked row is picked again",
   const codex = ProviderInstanceId.make("codex");
   const sol = createModelSelection(codex, "gpt-6.1-sol", [{ id: "effort", value: "xhigh" }]);
   const thread = {
-    environmentId,
-    id: ThreadId.make("thread-hidden-model"),
+    ...cursorThread("thread-hidden-model"),
     modelSelection: sol,
-  } as EnvironmentThreadShell;
+  };
   const codexProviders: ReadonlyArray<ServerProvider> = [
     {
       ...providers[0]!,

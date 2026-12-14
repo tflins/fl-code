@@ -37,10 +37,11 @@ describe("Codex orchestration context", () => {
 
     NodeAssert.ok(orchestration.includes("use your native tool when the child uses your provider"));
     NodeAssert.ok(orchestration.includes("`run_in_background:false`"));
-    NodeAssert.ok(orchestration.includes("A native type on another provider's model"));
+    NodeAssert.ok(orchestration.includes("another provider's model (native types too)"));
     NodeAssert.ok(
       orchestration.includes("Background agent: `delegate_task`, never a background `Agent`."),
     );
+    NodeAssert.ok(orchestration.includes("children past native slots"));
     NodeAssert.ok(orchestration.includes("reuse its collaborator by default"));
     NodeAssert.ok(
       orchestration.includes("New task, explicitly independent review or no matching collaborator"),
