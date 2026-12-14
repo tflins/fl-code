@@ -12448,6 +12448,7 @@
   "3c36a7c887389a2b": "Screenshot capture failed. Try again.",
   "d42b8c628ac8a27d": "Unexpected Android fold response.",
   "c586847a4804bd0e": ["Fold command failed (", ["status"], ")."],
+  "f8962773eb6a6afc": "Ask",
   "1d693f240f41851d": "Quote",
   "168c0c6ca9a952b7": "Ask about this diff",
   "1c4510309805996f": "Close diff question",

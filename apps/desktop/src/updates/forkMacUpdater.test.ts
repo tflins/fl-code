@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- This test builds a disposable macOS app bundle with the same OS tools as the updater.
+// oxlint-disable effecttsgo/node-builtin-import -- This test builds a disposable macOS app bundle with the same OS tools as the updater.
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { assert, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

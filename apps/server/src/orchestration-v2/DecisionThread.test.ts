@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- The test places an isolated SQLite file beside its workspace.
+// oxlint-disable effecttsgo/node-builtin-import -- The test places an isolated SQLite file beside its workspace.
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,

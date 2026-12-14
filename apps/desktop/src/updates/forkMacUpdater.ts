@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalDate:off -- The detached updater coordinates macOS processes, files, and wall-clock cleanup directly.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-date -- The detached updater coordinates macOS processes, files, and wall-clock cleanup directly.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";

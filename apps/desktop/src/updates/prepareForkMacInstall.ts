@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off -- The installer takes paths and prints the prepared bundle for the caller.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- The installer takes paths and prints the prepared bundle for the caller.
 import * as NodePath from "node:path";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
