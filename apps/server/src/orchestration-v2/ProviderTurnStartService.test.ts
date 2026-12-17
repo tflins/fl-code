@@ -12,8 +12,8 @@ import * as Orchestrator from "./Orchestrator.ts";
 import * as RuntimePolicy from "./RuntimePolicy.ts";
 import * as EffectWorker from "./EffectWorker.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
-import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
-import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
+import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
+import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
 
 it.effect("fails the run when code Q&A has no provider that can enforce read-only", () => {
   const instanceId = ProviderInstanceId.make("grok");
@@ -26,7 +26,7 @@ it.effect("fails the run when code Q&A has no provider that can enforce read-onl
       {
         instanceId,
         driver,
-        getCapabilities: () => Effect.succeed(CodexProviderCapabilitiesV2),
+        getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
         planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
         openSession: () => Effect.die("Read-only policy must reject before session start"),
       },

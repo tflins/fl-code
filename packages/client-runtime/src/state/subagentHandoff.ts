@@ -1,4 +1,4 @@
-import { mFallback, msg, type M } from "gt-i18n";
+import { mSource, msg, type M } from "gt-i18n";
 import type {
   EnvironmentId,
   MessageId,
@@ -145,7 +145,7 @@ export function mergeSubagentHandoffPage(
 
 export function formatSubagentExecutionStatus(
   status: OrchestrationV2SubagentHandoff["executionStatus"],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   switch (status) {
     case "pending":
@@ -169,7 +169,7 @@ export function formatSubagentExecutionStatus(
 
 export function formatSubagentDelivery(
   delivery: OrchestrationV2SubagentHandoff["completionDelivery"],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): { readonly label: string; readonly detail: string } {
   if (delivery === null) {
     return {
@@ -216,7 +216,7 @@ export function formatSubagentDelivery(
 
 export function formatSubagentRequestedModel(
   requested: OrchestrationV2SubagentHandoff["requestedModel"],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   if (requested === null) return resolve(msg("Not recorded"));
   if (requested.selection !== null) return requested.selection.model;
@@ -226,14 +226,14 @@ export function formatSubagentRequestedModel(
 
 export function formatSubagentExecutedModel(
   executed: OrchestrationV2SubagentHandoff["executedModel"],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   return executed ?? resolve(msg("Unknown"));
 }
 
 export function formatSubagentResultSource(
   source: OrchestrationV2SubagentHandoff["result"]["source"],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   switch (source) {
     case "child_run":
@@ -247,7 +247,7 @@ export function formatSubagentResultSource(
 
 export function formatSubagentChildThreadState(
   state: OrchestrationV2SubagentHandoff["childThreadState"],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   switch (state) {
     case "available":
@@ -263,7 +263,7 @@ export function formatSubagentChildThreadState(
 
 export function formatSubagentRoundAssociation(
   association: OrchestrationV2SubagentHandoff["roundAssociation"],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   switch (association) {
     case "run_delegated_task_id":

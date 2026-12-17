@@ -23,7 +23,7 @@ import * as Effect from "effect/Effect";
 
 import * as Stream from "effect/Stream";
 
-import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
+import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
 import * as EventSink from "./EventSink.ts";
 
 import * as Orchestrator from "./Orchestrator.ts";
@@ -31,7 +31,7 @@ import * as Orchestrator from "./Orchestrator.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
 
-import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
+import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 const modelSelection = {
   instanceId: ProviderInstanceId.make("codex"),
@@ -41,7 +41,7 @@ const driver = ProviderDriverKind.make("codex");
 const orchestrationAdapter = {
   instanceId: modelSelection.instanceId,
   driver,
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilitiesV2),
+  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
   openSession: (input) =>
     Effect.gen(function* () {
@@ -59,9 +59,9 @@ const orchestrationAdapter = {
           cwd: process.cwd(),
           model: modelSelection.model,
           capabilities: {
-            ...CodexProviderCapabilitiesV2,
+            ...CodexProviderCapabilities,
             turns: {
-              ...CodexProviderCapabilitiesV2.turns,
+              ...CodexProviderCapabilities.turns,
               supportsActiveSteering: true,
               activeSteeringInterruptsTools: false,
             },
@@ -82,7 +82,7 @@ const orchestrationAdapter = {
         forkThread: unused,
       };
     }),
-} as ProviderAdapter.ProviderAdapterV2["Service"];
+} as ProviderAdapter.ProviderAdapter["Service"];
 const layerTest = ProviderReplayHarness.layerWithRegistry(
   { name: "delegated-completion" },
   ProviderAdapterRegistry.layerFromAdapters([orchestrationAdapter]),

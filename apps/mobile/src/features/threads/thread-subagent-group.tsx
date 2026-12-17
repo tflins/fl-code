@@ -4,6 +4,7 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import type { SubagentHandoffNavigationTarget } from "@t3tools/client-runtime/state/subagent-handoff";
 import { SubagentHandoffDetails } from "./SubagentHandoffDetails";
 import { useAtomValue } from "@effect/atom-react";
+import * as DateTime from "effect/DateTime";
 import { part, plural, useGT, useMessages } from "gt-react-native";
 import { Pressable } from "react-native";
 import { StackActions, useNavigation } from "@react-navigation/native";
@@ -17,7 +18,7 @@ import { subagentCardElapsed } from "./subagent-card-presentation";
 import { SubagentProviderMark, useSubagentProvider } from "./SubagentRow";
 import { SubagentStatusDot } from "./SubagentStatusDot";
 import { resolveSubagentRowPresentation } from "./threadAgentsPresentation";
-import { useVisibleSecondClock } from "./use-visible-second-clock";
+import { useVisibleElapsedClock } from "./use-visible-second-clock";
 import { subagentThreadTarget } from "@t3tools/client-runtime/state/thread-subagents";
 import { useLinkedThreadReach } from "../../state/linkedThread";
 import { WorkLogBlock, WorkLogIconSlot, WorkLogPressable } from "./work-log-layout";
@@ -31,7 +32,11 @@ function AgentMark({ environmentId, item }: { environmentId: EnvironmentId; item
 }
 
 function AgentElapsed({ agent }: { agent: SubagentItem }) {
-  const nowMs = useVisibleSecondClock(isActiveSubagentStatus(agent.status));
+  const nowMs = useVisibleElapsedClock(
+    isActiveSubagentStatus(agent.status) && agent.startedAt
+      ? DateTime.toEpochMillis(agent.startedAt)
+      : null,
+  );
   const elapsed = subagentCardElapsed([agent], nowMs, useMessages());
   return elapsed ? (
     <Text className="text-xs tabular-nums text-foreground-muted">{elapsed}</Text>

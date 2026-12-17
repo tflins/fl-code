@@ -1,6 +1,6 @@
-import { msg } from "gt-react";
+import { useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { m } from "~/i18n/messages";
+
 import {
   codeQaSideChatThreadId,
   CommandId,
@@ -62,6 +62,7 @@ export function useSideChat(input: {
   };
   readonly onError: (message: string) => void;
 }) {
+  const m = useMessages();
   const pendingRef = useRef(false);
   const askPendingRef = useRef(false);
   const latestThreadRef = useRef(input.threadRef);
