@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { useComposerDraftStore } from "~/composerDraftStore";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
-import { formatInlineContextReference } from "./composerContextReferences";
+import { formatInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { reviewCommentContextReference } from "./composerContextRecords";
 import { diffAskContextId } from "./diffAskContext";
 import { appendCodeQaQuestionToDraft, openCodeQaQuestion } from "./openCodeQa";

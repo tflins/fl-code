@@ -4,6 +4,7 @@ import {
   OrchestratorMcpEnvironmentTarget,
   OrchestratorMcpFailure,
   type ProviderInteractionMode,
+  type RunId,
   type RuntimeMode,
   type ThreadId,
 } from "@t3tools/contracts";
@@ -190,7 +191,7 @@ export const readsAsCaller = <P, A, E, R>(handle: (params: P) => Effect.Effect<A
 export const requireWriteAccess = writingCaller.pipe(Effect.asVoid);
 
 export const actsAsCaller = <P, A, E, R>(
-  handle: (params: P) => Effect.Effect<A, E, R>,
+  handle: (params: P, activeRunId: RunId | null) => Effect.Effect<A, E, R>,
   options?: { readonly decisionThread?: "own-recommendation" },
 ) =>
   declare(
@@ -210,7 +211,7 @@ export const actsAsCaller = <P, A, E, R>(
               )
             : writingCaller,
         ),
-        Effect.flatMap(() => handle(params)),
+        Effect.flatMap(({ caller }) => handle(params, caller?.activeRunId ?? null)),
       ),
     undefined,
   );

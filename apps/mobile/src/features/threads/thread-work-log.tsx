@@ -1311,9 +1311,12 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
     ? getQuestionAnswerHistory(answer, userInputRequestQuestions(row.projectedItem.item), messages)
     : null;
   const answerPreview = history?.preview;
-  const accessiblePreview = [previewText, answerPreview].filter(Boolean).join(": ");
   const displayText =
     readTitle ?? row.groupStandIn?.label ?? workEntryRowLabel(workEntry, expanded, messages);
+  const expandedRetry = expanded && notice.type === "error" && notice.retry !== undefined;
+  const accessiblePreview = [previewText, expandedRetry ? displayText : answerPreview]
+    .filter(Boolean)
+    .join(": ");
   const commandNotice =
     notice.type === "notification" && notice.summary === displayText
       ? commandNotificationLabel(notice)
@@ -1481,6 +1484,7 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
             ) : (
               <WorkLogLabel
                 tone={isUsageLimit ? "warning" : iconIsDestructive ? "danger" : "default"}
+                wrap={expandedRetry}
               >
                 {displayText}
               </WorkLogLabel>
@@ -1838,6 +1842,7 @@ export function ThreadThinkingRow(props: {
   readonly rowSizing: ReturnType<typeof deriveThreadWorkLogSizing>;
   readonly iconSubtleColor: ColorValue;
   readonly label?: string;
+  readonly waitingOnSubagents?: boolean | undefined;
   /** Replaces "Thinking" while the provider has not started a turn. */
   readonly providerStartingLabel?: string | undefined;
   /** The starting provider, whose logo replaces the thinking icon. */
@@ -1866,7 +1871,7 @@ export function ThreadThinkingRow(props: {
       style={{ minHeight: props.rowSizing.estimatedRowHeight }}
     >
       <ShimmeringWorkContent
-        icon="brain"
+        icon={props.waitingOnSubagents ? "robot" : "brain"}
         iconNode={
           driver === undefined ? undefined : (
             <View style={{ opacity: 0.7 }}>

@@ -16,13 +16,12 @@ module.exports = async ({ appOutDir, electronPlatformName, arch, packager }) => 
     console.log("[server-compile-cache] Skipping untrusted bundle");
     return;
   }
-  const product = packager.appInfo.productFilename;
   if (electronPlatformName === "darwin") {
     const bundleName = packager.platformSpecificBuildOptions?.extendInfo?.CFBundleName;
     if (typeof bundleName === "string") {
       alignMacHelperBundleNames({
         appOutDir,
-        productName: product,
+        productName: packager.appInfo.productFilename,
         bundleName,
       });
     }
@@ -42,6 +41,7 @@ module.exports = async ({ appOutDir, electronPlatformName, arch, packager }) => 
     );
     return;
   }
+  const product = packager.appInfo.productFilename;
   const resources =
     electronPlatformName === "darwin"
       ? path.join(appOutDir, `${product}.app`, "Contents", "Resources")

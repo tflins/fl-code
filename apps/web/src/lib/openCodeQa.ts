@@ -2,7 +2,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import { CODE_QA_CONTEXT_INSTRUCTIONS } from "@t3tools/shared/diffAsk";
 
 import type { ReviewCommentContext } from "../reviewCommentContext";
-import { formatInlineContextReference } from "./composerContextReferences";
+import { formatInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { reviewCommentContextReference } from "./composerContextRecords";
 import { diffAskContextId } from "./diffAskContext";
 
