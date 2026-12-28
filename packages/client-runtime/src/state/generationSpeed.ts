@@ -2,7 +2,7 @@ import {
   latestProviderTurnForAttempt,
   type OrchestrationV2Run,
   type OrchestrationV2ProviderTurn,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 
 const TOKENS_PER_SECOND_UNIT = "tok/s";
 export const GENERATION_SPEED_PLACEHOLDER = `≈ … ${TOKENS_PER_SECOND_UNIT}`;
@@ -16,14 +16,15 @@ export interface GenerationSpeedPresentation {
   readonly tokensPerSecond: number;
 }
 
+type GenerationSpeedTurn = Pick<
+  OrchestrationV2ProviderTurn,
+  "runAttemptId" | "ordinal" | "status"
+> &
+  Partial<Pick<OrchestrationV2ProviderTurn, "throughputEstimate" | "turnTokenUsage">>;
+
 type GenerationSpeedProjection = {
   readonly runs: ReadonlyArray<Pick<OrchestrationV2Run, "activeAttemptId" | "ordinal">>;
-  readonly providerTurns: ReadonlyArray<
-    Pick<
-      OrchestrationV2ProviderTurn,
-      "runAttemptId" | "ordinal" | "status" | "throughputEstimate" | "turnTokenUsage"
-    >
-  >;
+  readonly providerTurns: ReadonlyArray<GenerationSpeedTurn>;
 };
 
 export function deriveGenerationSpeed(
@@ -41,7 +42,8 @@ export function deriveGenerationSpeed(
 }
 
 export function presentCompletedTurn(
-  turn: Pick<OrchestrationV2ProviderTurn, "status" | "throughputEstimate" | "turnTokenUsage">,
+  turn: Pick<OrchestrationV2ProviderTurn, "status"> &
+    Partial<Pick<OrchestrationV2ProviderTurn, "throughputEstimate" | "turnTokenUsage">>,
 ): GenerationSpeedPresentation | null {
   const estimate = turn.throughputEstimate;
   const usage = turn.turnTokenUsage;

@@ -1,22 +1,20 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  NodeId,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShell,
-  ProjectId,
-  ProviderInstanceId,
-  RunId,
-  type RuntimeMode,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, NodeId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2ServerCommand,
+  OrchestrationV2ThreadProjection,
+  OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
+import * as ServerConfig from "../config.ts";
+import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import { OrchestratorDispatchError } from "../orchestration-v2/Orchestrator.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -235,6 +233,13 @@ describe("OrchestratorMcpService decisions", () => {
       Layer.provide(Layer.mock(ScheduledTaskService.ScheduledTaskService)({})),
       Layer.provide(Layer.mock(ProjectService.ProjectService)({})),
       Layer.provide(Layer.mock(SecretRequests.SecretRequests)({})),
+      Layer.provide(
+        ServerConfig.layerTest(process.cwd(), {
+          prefix: "t3code-decision-mcp-test-",
+        }),
+      ),
+      Layer.provide(SqlitePersistence.layerMemory),
+      Layer.provide(NodeServices.layer),
       Layer.provide(Layer.mock(ServerSettings.ServerSettingsService)({})),
       Layer.provide(Layer.mock(RemoteDelegation.RemoteDelegation)({})),
     );
@@ -419,6 +424,13 @@ describe("OrchestratorMcpService decisions", () => {
       Layer.provide(Layer.mock(ScheduledTaskService.ScheduledTaskService)({})),
       Layer.provide(Layer.mock(ProjectService.ProjectService)({})),
       Layer.provide(Layer.mock(SecretRequests.SecretRequests)({})),
+      Layer.provide(
+        ServerConfig.layerTest(process.cwd(), {
+          prefix: "t3code-decision-mcp-test-",
+        }),
+      ),
+      Layer.provide(SqlitePersistence.layerMemory),
+      Layer.provide(NodeServices.layer),
       Layer.provide(Layer.mock(ServerSettings.ServerSettingsService)({})),
       Layer.provide(Layer.mock(RemoteDelegation.RemoteDelegation)({})),
     );

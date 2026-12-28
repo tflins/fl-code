@@ -1,10 +1,7 @@
 import "~/index.css";
-import {
-  EnvironmentId,
-  ThreadId,
-  type OrchestrationV2Decision,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2Decision } from "@t3tools/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";

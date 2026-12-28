@@ -1,4 +1,4 @@
-import type { OrchestrationV2ProviderTurnThroughputEstimate } from "@t3tools/contracts";
+import type { OrchestrationV2ProviderTurnThroughputEstimate } from "@t3tools/contracts/orchestrationV2";
 
 interface CodexThroughputWait {
   readonly startedAtMs: number;

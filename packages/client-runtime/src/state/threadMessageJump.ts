@@ -1,5 +1,5 @@
 // oxlint-disable effecttsgo/global-timers -- Cross-shell navigation owns a short request deadline outside an Effect runtime.
-import type { MessageId } from "@t3tools/contracts";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
 
 // A message result opens its thread at that message. The thread screen reads
 // the request while it shows that thread, and finishes it once the feed is

@@ -8,16 +8,15 @@ import {
   CommandId,
   EventId,
   MessageId,
-  type ModelSelection,
   NodeId,
-  type OrchestrationV2Run,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderThreadId,
   RunId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { OrchestrationV2Run } from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
@@ -616,8 +615,8 @@ it.layer(layerTest)("checkpoint delivery", (it) => {
           ?.delivery?.taskIds,
         [siblingId],
       );
-      let wake = yield* requests.take;
-      while (wake.threadId !== threadId) wake = yield* requests.take;
+      let wake = (yield* requests.take).request;
+      while (wake.threadId !== threadId) wake = (yield* requests.take).request;
       assert.equal(wake.delegatedCompletion?.generation, delivery.generation + 1);
     }),
   );

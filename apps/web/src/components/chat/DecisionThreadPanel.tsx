@@ -13,7 +13,9 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import { Link } from "@tanstack/react-router";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { CommandId, type OrchestrationV2Decision, type ScopedThreadRef } from "@t3tools/contracts";
+import { CommandId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2Decision } from "@t3tools/contracts/orchestrationV2";
 import * as Schema from "effect/Schema";
 import { MessagesSquareIcon } from "lucide-react";
 import { useRef, useState } from "react";

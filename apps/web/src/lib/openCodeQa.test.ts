@@ -1,4 +1,5 @@
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { CODE_QA_CONTEXT_INSTRUCTIONS } from "@t3tools/shared/diffAsk";
 import { describe, expect, it, vi } from "vite-plus/test";

@@ -1,4 +1,4 @@
-import { CommandId } from "@t3tools/contracts";
+import { CommandId } from "@t3tools/contracts/baseSchemas";
 import * as Schema from "effect/Schema";
 
 export const DecisionDraft = Schema.Struct({

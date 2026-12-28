@@ -1,12 +1,9 @@
 import { mSource, msg, type M } from "gt-i18n";
+import type { EnvironmentId, MessageId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
-  MessageId,
   OrchestrationV2SubagentHandoff,
   OrchestrationV2SubagentHandoffBody,
-  RunId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 
 export type SubagentHandoffBodyKey = "prompt" | "result" | "delivery";
 export type SubagentHandoffOffsets = Readonly<Record<SubagentHandoffBodyKey, number>>;

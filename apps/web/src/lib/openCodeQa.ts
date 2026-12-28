@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { CODE_QA_CONTEXT_INSTRUCTIONS } from "@t3tools/shared/diffAsk";
 
 import type { ReviewCommentContext } from "../reviewCommentContext";

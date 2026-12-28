@@ -3,11 +3,11 @@ import {
   DesktopUpdateChannelSchema,
   DesktopUpdateCheckResultSchema,
   DesktopUpdateStateSchema,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import type { DesktopUpdateState } from "@t3tools/contracts";
+import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
 
 import * as DesktopReleaseUpdates from "../../updates/DesktopReleaseUpdates.ts";
 import * as DesktopUpdates from "../../updates/DesktopUpdates.ts";

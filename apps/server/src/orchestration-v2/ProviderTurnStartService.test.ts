@@ -1,12 +1,6 @@
 import { expect, it } from "@effect/vitest";
-import {
-  CommandId,
-  ThreadId,
-  MessageId,
-  ProjectId,
-  ProviderInstanceId,
-  ProviderDriverKind,
-} from "@t3tools/contracts";
+import { CommandId, ThreadId, MessageId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as RuntimePolicy from "./RuntimePolicy.ts";

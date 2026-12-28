@@ -1,4 +1,4 @@
-import type { OrchestrationV2Decision } from "@t3tools/contracts";
+import type { OrchestrationV2Decision } from "@t3tools/contracts/orchestrationV2";
 import { mSource, msg, type M } from "gt-i18n";
 
 export const decisionStatusLabels = {

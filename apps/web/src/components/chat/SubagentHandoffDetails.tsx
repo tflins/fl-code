@@ -20,7 +20,7 @@ import {
   type SubagentHandoffView,
 } from "@t3tools/client-runtime/state/subagent-handoff";
 import { requestThreadMessageJump } from "@t3tools/client-runtime/state/thread-message-jump";
-import type { EnvironmentId, NodeId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, NodeId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useState, type ReactNode } from "react";
 
 import { orchestrationEnvironment } from "../../state/orchestration";
